@@ -415,6 +415,7 @@ function windows(ctx: MenuContext): MenuItem[] {
 const KEY_SECTIONS: [string, [string, string][]][] = [
     ['Apps', [
         ['open-terminal', 'New Ghostty window'], ['open-browser', 'Web browser'],
+        ['open-files', 'File manager'],
     ]],
     ['Focus', [
         ['focus-left', 'Previous column'], ['focus-right', 'Next column'],

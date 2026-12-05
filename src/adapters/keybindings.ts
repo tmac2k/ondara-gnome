@@ -16,13 +16,13 @@ export const ACTIONS = [
     'toggle-float', 'reset-size', 'focus-first', 'focus-last',
     'focus-monitor-right', 'focus-monitor-left',
     'move-monitor-right', 'move-monitor-left',
-    'open-menu', 'open-terminal', 'open-browser',
+    'open-menu', 'open-terminal', 'open-browser', 'open-files',
 ] as const;
 
 export type Action = typeof ACTIONS[number];
 
 /** Actions that stay bound in floating mode; the rest drive the tiling. */
-const GLOBAL_ACTIONS: readonly Action[] = ['open-menu', 'open-terminal', 'open-browser'];
+const GLOBAL_ACTIONS: readonly Action[] = ['open-menu', 'open-terminal', 'open-browser', 'open-files'];
 
 /** Schemas scanned for accelerators that collide with ours. */
 const CONFLICT_SCHEMAS = [

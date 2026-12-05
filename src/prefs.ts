@@ -18,6 +18,7 @@ const KEYBINDINGS: [string, string][] = [
     ['open-menu', 'Open the Super menu'],
     ['open-terminal', 'Open a new Ghostty window'],
     ['open-browser', 'Open the default web browser'],
+    ['open-files', 'Open the file manager'],
     ['focus-left', 'Focus previous column'],
     ['focus-right', 'Focus next column'],
     ['focus-up', 'Focus tile above'],

@@ -1,4 +1,4 @@
-// App shortcuts: Super+Enter opens a Ghostty window, Super+Shift+Enter the default browser.
+// App shortcuts for the terminal, browser, and file manager.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -35,4 +35,10 @@ export function openBrowser(): void {
         return;
     }
     app.launch([], context());
+}
+
+/** Open the home folder in the desktop's default file manager. */
+export function openFiles(): void {
+    const home = Gio.File.new_for_path(GLib.get_home_dir());
+    Gio.AppInfo.launch_default_for_uri(home.get_uri(), context());
 }

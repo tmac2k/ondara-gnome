@@ -21,7 +21,7 @@ import {parseWidth} from './core/rules.js';
 import {WindowPlacer} from './adapters/apply.js';
 import {isAnyMaximized, isClickFocus, releaseCompat, unmaximize} from './adapters/compat.js';
 import {KeybindingManager, type Action} from './adapters/keybindings.js';
-import {openBrowser, openTerminal} from './adapters/launch.js';
+import {openBrowser, openFiles, openTerminal} from './adapters/launch.js';
 import {LockScreenDelay} from './adapters/lock-screen.js';
 import {ShellPatches, ShellState, WorkspacePopupPatch} from './adapters/overview.js';
 import type {SettingsAdapter} from './adapters/settings.js';
@@ -1176,6 +1176,7 @@ export class TilingManager {
             'open-menu': () => this._menu.toggle(),
             'open-terminal': () => openTerminal(),
             'open-browser': () => openBrowser(),
+            'open-files': () => openFiles(),
         };
         for (const k of Object.keys(h) as Action[])
             h[k] = guard(`action ${k}`, h[k]);

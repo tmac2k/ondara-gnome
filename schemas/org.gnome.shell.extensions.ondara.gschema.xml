@@ -243,6 +243,7 @@
     <key name="keybinding-open-menu" type="as"><default><![CDATA[['<Super>space']]]></default><summary>Open the Super menu</summary></key>
     <key name="keybinding-open-terminal" type="as"><default><![CDATA[['<Super>Return', '<Super>KP_Enter']]]></default><summary>Open a new Ghostty window</summary></key>
     <key name="keybinding-open-browser" type="as"><default><![CDATA[['<Super><Shift>Return', '<Super><Shift>KP_Enter']]]></default><summary>Open the default web browser</summary></key>
+    <key name="keybinding-open-files" type="as"><default><![CDATA[['<Super>e']]]></default><summary>Open the file manager</summary></key>
     <key name="keybinding-move-monitor-left" type="as"><default><![CDATA[['<Super><Shift><Alt>Left']]]></default><summary>Move window to the monitor on the left</summary></key>
   </schema>
 </schemalist>
