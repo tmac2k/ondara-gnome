@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ondara theme defaults</title>
+<style>
+  :root { --bg:#16171d; --panel:#1e2028; --line:#2c2f3a; --fg:#e6e7ee; --dim:#9496a3; --accent:#8b7cf6; --ok:#5fd39a; --warn:#f2b45a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:14px/1.4 system-ui, sans-serif; }
+  body { display:grid; grid-template-columns: 260px 1fr; grid-template-rows: 1fr auto; height:100vh; }
+  aside { grid-row: 1 / 3; border-right:1px solid var(--line); overflow:auto; background:var(--panel); }
+  aside header { padding:14px 16px 8px; position:sticky; top:0; background:var(--panel); border-bottom:1px solid var(--line); }
+  aside h1 { font-size:15px; margin:0 0 8px; }
+  aside input { width:100%; padding:6px 8px; border-radius:6px; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
+  .filters { display:flex; gap:6px; margin-top:8px; font-size:12px; }
+  .filters button { flex:1; padding:3px; border-radius:5px; border:1px solid var(--line); background:none; color:var(--dim); cursor:pointer; }
+  .filters button.on { color:var(--fg); border-color:var(--accent); }
+  .theme { display:flex; align-items:center; gap:10px; padding:7px 16px; cursor:pointer; border-left:3px solid transparent; }
+  .theme:hover { background:#ffffff08; }
+  .theme.sel { background:#ffffff10; border-left-color:var(--accent); }
+  .theme .chip { width:28px; height:20px; border-radius:4px; flex:none; display:grid; grid-template-columns:repeat(3,1fr); overflow:hidden; border:1px solid #0004; }
+  .theme .nm { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .theme .tag { font-size:11px; color:var(--dim); }
+  .theme .dot { width:8px; height:8px; border-radius:50%; background:var(--warn); flex:none; }
+  main { overflow:auto; padding:18px 22px 30px; }
+  .head { display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
+  .head h2 { margin:0; font-size:22px; }
+  .head .meta { color:var(--dim); font-size:13px; }
+  .swatches { display:flex; gap:3px; margin-left:auto; }
+  .swatches span { width:18px; height:18px; border-radius:3px; border:1px solid #0005; }
+  .preview { position:relative; border-radius:10px; overflow:hidden; aspect-ratio:16/9; max-height:52vh; width:100%; background:#000 center/cover no-repeat; border:1px solid var(--line); margin-bottom:16px; }
+  .preview .bar { position:absolute; top:0; left:0; right:0; height:26px; display:flex; align-items:center; padding:0 12px; font-size:12px; gap:14px; }
+  .preview .term { position:absolute; left:6%; bottom:9%; width:38%; border-radius:8px; padding:12px 14px; font:12px/1.5 ui-monospace, monospace; box-shadow:0 10px 40px #0007; }
+  .preview .label { position:absolute; right:12px; bottom:10px; background:#000a; padding:3px 8px; border-radius:5px; font-size:12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:12px; }
+  .card { position:relative; border-radius:8px; overflow:hidden; cursor:pointer; border:2px solid transparent; background:var(--panel); }
+  .card img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; background:#000; }
+  .card .fn { padding:5px 8px; font-size:12px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card:hover { border-color:#ffffff40; }
+  .card.focus { border-color:#ffffff90; }
+  .card.def { border-color:var(--ok); }
+  .card .badge { position:absolute; top:6px; left:6px; font-size:11px; padding:2px 7px; border-radius:4px; background:var(--ok); color:#06210f; font-weight:600; }
+  .card .badge.was { left:auto; right:6px; background:#000b; color:var(--dim); font-weight:400; }
+  .actions { display:flex; gap:8px; margin:-4px 0 14px; align-items:center; color:var(--dim); font-size:13px; }
+  button.btn { padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; }
+  button.btn:hover { border-color:var(--accent); }
+  footer { border-top:1px solid var(--line); background:var(--panel); padding:10px 22px; font-size:13px; }
+  footer.empty { color:var(--dim); }
+  footer ul { margin:6px 0; padding-left:18px; max-height:110px; overflow:auto; }
+  footer code { background:var(--bg); padding:2px 6px; border-radius:4px; user-select:all; }
+  .warn { color:var(--warn); }
+  kbd { font-size:11px; border:1px solid var(--line); border-radius:3px; padding:0 4px; }
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>Theme defaults <span id="ver" class="tag"></span></h1>
+    <input id="q" placeholder="Filter themes…" autocomplete="off">
+    <div class="filters">
+      <button data-f="all" class="on">All</button><button data-f="dark">Dark</button><button data-f="light">Light</button><button data-f="changed">Changed</button>
+    </div>
+  </header>
+  <div id="list"></div>
+</aside>
+<main id="main"></main>
+<footer id="foot"></footer>
+
+<script>
+let themes = [], pendingList = [], sel = 0, focusIdx = 0, filter = 'all';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pretty = (t, f) => f.replace(/\.[^.]+$/, '').replace(new RegExp('^' + t.id + '-'), '').replace(/^\d+-/, '').replace(/[-_]/g, ' ');
+const pal = (t, ...keys) => { for (const k of keys) if (t.palette[k]) return t.palette[k]; return '#888'; };
+
+async function load() {
+  const r = await (await fetch('/api/themes')).json();
+  themes = r.themes; pendingList = r.pending;
+  $('#ver').textContent = 'ondara-themes ' + r.version + (r.thumbs ? '' : ' · no Pillow: full images');
+  const id = location.hash.slice(1);
+  const i = themes.findIndex(t => t.id === id);
+  if (i >= 0) sel = i;
+  focusIdx = Math.max(0, cur().backgrounds.indexOf(cur().effective));
+  render();
+}
+const cur = () => themes[sel];
+const changed = t => (t.wallpaper ?? null) !== (t.committed ?? null);
+
+function visible() {
+  const q = $('#q').value.toLowerCase();
+  return themes.map((t, i) => [t, i]).filter(([t]) =>
+    (!q || t.name.toLowerCase().includes(q) || t.id.includes(q)) &&
+    (filter === 'all' || (filter === 'changed' ? changed(t) : t.mode === filter)));
+}
+
+function renderList() {
+  $('#list').innerHTML = visible().map(([t, i]) => `
+    <div class="theme ${i === sel ? 'sel' : ''}" data-i="${i}">
+      <div class="chip"><i style="background:${pal(t,'background')}"></i><i style="background:${pal(t,'accent')}"></i><i style="background:${pal(t,'foreground')}"></i></div>
+      <span class="nm">${esc(t.name)}</span>
+      ${changed(t) ? '<span class="dot" title="Changed, not committed"></span>' : ''}
+      <span class="tag">${t.backgrounds.length}</span>
+    </div>`).join('');
+  document.querySelectorAll('.theme').forEach(el => el.onclick = () => select(+el.dataset.i));
+  document.querySelector('.theme.sel')?.scrollIntoView({block: 'nearest'});
+}
+
+function renderMain() {
+  const t = cur();
+  const shown = t.backgrounds[focusIdx] ?? t.effective;
+  const bg = pal(t, 'background'), fg = pal(t, 'foreground'), ac = pal(t, 'accent');
+  const sw = ['background','foreground','accent','red','green','yellow','blue','magenta','cyan','orange'].filter(k => t.palette[k]);
+  $('#main').innerHTML = `
+    <div class="head">
+      <h2>${esc(t.name)}</h2>
+      <div class="meta">${t.id} · ${t.mode} · ${t.backgrounds.length} wallpapers ·
+        default <b>${esc(t.effective ?? 'none')}</b>${t.wallpaper ? '' : ' <span class="warn">(no wallpaper key: first by name)</span>'}</div>
+      <div class="swatches">${sw.map(k => `<span title="${k} ${t.palette[k]}" style="background:${t.palette[k]}"></span>`).join('')}</div>
+    </div>
+    <div class="preview" style="background-image:url('/full/${t.id}/${encodeURIComponent(shown)}')">
+      <div class="bar" style="background:${bg}e6;color:${fg}"><b style="color:${ac}">●</b><span>Activities</span><span style="margin-left:auto">Sun 9:41</span></div>
+      <div class="term" style="background:${bg}f0;color:${fg}">
+        <div><span style="color:${pal(t,'green')}">tmac2k</span>@<span style="color:${pal(t,'blue')}">ondara</span> <span style="color:${ac}">~/Code</span> ❯ ls</div>
+        <div><span style="color:${pal(t,'blue')}">src</span>  <span style="color:${pal(t,'yellow')}">package.json</span>  <span style="color:${pal(t,'red')}">build.sh</span>  <span style="color:${pal(t,'magenta')}">themes</span></div>
+        <div style="color:${pal(t,'muted','dark_foreground')}"># ${esc(t.name)}</div>
+      </div>
+      <div class="label">${esc(shown)}</div>
+    </div>
+    <div class="actions">
+      <span>Click a wallpaper to make it the default · <kbd>↑</kbd><kbd>↓</kbd> theme · <kbd>←</kbd><kbd>→</kbd> wallpaper · <kbd>Enter</kbd> set default</span>
+      <span style="margin-left:auto"></span>
+      ${changed(t) ? `<button class="btn" id="revert">Revert to ${esc(t.committed ?? 'first by name')}</button>` : ''}
+      ${t.wallpaper ? '<button class="btn" id="clear" title="Remove the wallpaper key: the theme starts on its first wallpaper by name">Clear key</button>' : ''}
+    </div>
+    <div class="grid">${t.backgrounds.map((f, i) => `
+      <div class="card ${f === t.effective ? 'def' : ''} ${i === focusIdx ? 'focus' : ''}" data-i="${i}" title="${esc(f)}">
+        <img loading="lazy" src="/thumb/${t.id}/${encodeURIComponent(f)}" alt="">
+        ${f === t.effective ? '<span class="badge">Default</span>' : ''}
+        ${changed(t) && f === (t.committed ?? t.backgrounds[0]) ? '<span class="badge was">committed</span>' : ''}
+        <div class="fn">${esc(pretty(t, f))} <span style="opacity:.6">· ${esc(f)}</span></div>
+      </div>`).join('')}</div>`;
+  document.querySelectorAll('.card').forEach(el => {
+    el.onclick = () => setDefault(t.backgrounds[+el.dataset.i]);
+    el.onmouseenter = () => { focusIdx = +el.dataset.i; updatePreview(); };
+  });
+  $('#revert')?.addEventListener('click', () => setDefault(t.committed ?? null));
+  $('#clear')?.addEventListener('click', () => setDefault(null));
+}
+
+function updatePreview() {
+  const t = cur(), f = t.backgrounds[focusIdx];
+  $('.preview').style.backgroundImage = `url('/full/${t.id}/${encodeURIComponent(f)}')`;
+  $('.preview .label').textContent = f;
+  document.querySelectorAll('.card').forEach(el => el.classList.toggle('focus', +el.dataset.i === focusIdx));
+}
+
+function renderFoot() {
+  const f = $('#foot');
+  const mine = pendingList.filter(p => !p.other), other = pendingList.filter(p => p.other);
+  if (!pendingList.length) { f.className = 'empty'; f.innerHTML = 'No uncommitted changes in themes/.'; return; }
+  f.className = '';
+  f.innerHTML = `<b>${mine.length} theme default${mine.length === 1 ? '' : 's'} changed</b> (uncommitted in themes/)
+    <ul>${mine.map(p => `<li>${esc(p.theme)}: ${esc(p.from ?? '(first by name)')} → <b>${esc(p.to ?? '(first by name)')}</b></li>`).join('')}
+    ${other.map(p => `<li class="warn">other change: ${esc(p.path)}</li>`).join('')}</ul>
+    To commit and release: <code>tools/theme-defaults/release.sh commit</code> then <code>tools/theme-defaults/release.sh publish</code>`;
+}
+
+function render() { renderList(); renderMain(); renderFoot(); history.replaceState(null, '', '#' + cur().id); }
+
+function select(i) {
+  sel = i;
+  focusIdx = Math.max(0, cur().backgrounds.indexOf(cur().effective));
+  render();
+}
+
+async function setDefault(wallpaper) {
+  const t = cur();
+  const r = await (await fetch('/api/default', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({theme: t.id, wallpaper})})).json();
+  if (!r.ok) return alert(r.error);
+  t.wallpaper = wallpaper ?? undefined;
+  t.effective = wallpaper ?? t.backgrounds[0];
+  pendingList = r.pending;
+  render();
+}
+
+$('#q').oninput = renderList;
+document.querySelectorAll('.filters button').forEach(b => b.onclick = () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === b));
+  renderList();
+});
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const vis = visible().map(([, i]) => i), pos = vis.indexOf(sel), n = cur().backgrounds.length;
+  if (e.key === 'ArrowDown' && pos < vis.length - 1) select(vis[pos + 1]);
+  else if (e.key === 'ArrowUp' && pos > 0) select(vis[pos - 1]);
+  else if (e.key === 'ArrowRight') { focusIdx = (focusIdx + 1) % n; updatePreview(); }
+  else if (e.key === 'ArrowLeft') { focusIdx = (focusIdx - 1 + n) % n; updatePreview(); }
+  else if (e.key === 'Enter') setDefault(cur().backgrounds[focusIdx]);
+  else return;
+  e.preventDefault();
+});
+load();
+</script>
+</body>
+</html>
