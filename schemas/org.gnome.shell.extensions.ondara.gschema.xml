@@ -245,6 +245,6 @@
     <key name="keybinding-open-browser" type="as"><default><![CDATA[['<Super><Shift>Return', '<Super><Shift>KP_Enter']]]></default><summary>Open the default web browser</summary></key>
     <key name="keybinding-open-files" type="as"><default><![CDATA[['<Super>e']]]></default><summary>Open the file manager</summary></key>
     <key name="keybinding-move-monitor-left" type="as"><default><![CDATA[['<Super><Shift><Alt>Left']]]></default><summary>Move window to the monitor on the left</summary></key>
+    <key name="keybinding-close-window" type="as"><default><![CDATA[['<Super>w']]]></default><summary>Close the active window</summary></key>
   </schema>
 </schemalist>
-    <key name="keybinding-close-window" type="as"><default><![CDATA[['<Super>w']]]></default><summary>Close the active window</summary></key>
