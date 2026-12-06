@@ -1,11 +1,106 @@
-# Ondara
+<h1 align="center">Ondara</h1>
 
-A scrollable-tiling window manager for GNOME Shell. Each workspace holds an
-endless horizontal strip of columns, a column can hold several stacked
-("tucked") windows, and the keyboard drives everything. It works the way
-niri does, inside stock GNOME (46–50, Wayland first).
+<p align="center">
+  <b>Scrollable tiling for GNOME, and 33 themes that restyle the whole desktop in one keystroke.</b>
+</p>
 
-See [docs/SPEC.md](docs/SPEC.md) for the full product spec.
+<p align="center">
+  <img src="docs/images/hero.jpg" alt="Ondara on GNOME with the Neon theme: Files and Neovim in Ghostty tiled side by side as columns" width="100%">
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#the-super-menu">Super menu</a> ·
+  <a href="#33-themes">Themes</a> ·
+  <a href="#keys">Keys</a> ·
+  <a href="docs/SPEC.md">Spec</a>
+</p>
+
+Ondara turns every GNOME workspace into an endless horizontal strip of
+columns. New windows open beside the one you're on instead of piling on top
+of it, a column can hold several stacked windows, and the keyboard drives
+everything. It works the way [niri](https://github.com/YaLTeR/niri) does, but
+inside the stock GNOME you already run (46–50, Wayland first): your apps,
+settings, extensions and login screen all stay as they are.
+
+## Why Ondara
+
+- **Tiling without leaving GNOME.** It's an extension, not a new compositor.
+  Switch back to normal floating windows from the menu at any time, with no
+  logout, and your columns are still there when you switch back.
+- **Windows never get squeezed.** Columns keep the width you gave them, and
+  the strip scrolls to the one you focus. Cycle 1/3, 1/2, 2/3 and full width
+  with Super+R.
+- **Keyboard first.** Focus, move, resize, tuck windows into columns and pull
+  them out again, all from the keyboard. Every key can be rebound.
+- **One menu for everything.** Super+Space opens a launcher for apps, themes,
+  wallpapers, window modes, keybinds and power.
+- **One theme, the whole desktop.** A theme sets the menu, focus border, top
+  bar, GNOME's accent and light or dark style, the wallpaper, the folder colors
+  in Files, and Ghostty, btop, Vim, Neovim and VS Code.
+- **Omarchy themes too.** Import [Omarchy](https://omarchy.org)'s official and
+  community themes, wallpapers included, in a couple of keystrokes.
+
+## The Super menu
+
+Press **Super+Space** and type to search, or walk the categories with the
+arrow keys. Highlight a theme to preview its colors right in the menu, press
+Enter to apply it everywhere.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/menu-themes.jpg" alt="The Super menu's Themes page"></td>
+    <td width="50%"><img src="docs/images/menu-keybinds.jpg" alt="The Super menu's Keybinds page, a key reference"></td>
+  </tr>
+  <tr>
+    <td align="center">Appearance › Themes</td>
+    <td align="center">Keybinds, a cheat sheet one keystroke away</td>
+  </tr>
+</table>
+
+## 33 themes
+
+Every theme comes with its own wallpapers and colors for the apps you use
+most. A few of them:
+
+<table>
+  <tr>
+    <td width="33%" align="center"><img src="docs/images/theme-tokyo-night.jpg" alt="The Tokyo Night theme with the Super menu open"><br>Tokyo Night</td>
+    <td width="33%" align="center"><img src="docs/images/theme-catppuccin-latte.jpg" alt="The Catppuccin Latte theme with the Super menu open"><br>Catppuccin Latte</td>
+    <td width="33%" align="center"><img src="docs/images/theme-dracula.jpg" alt="The Dracula theme with the Super menu open"><br>Dracula</td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="docs/images/theme-gruvbox.jpg" alt="The Gruvbox theme with the Super menu open"><br>Gruvbox</td>
+    <td width="33%" align="center"><img src="docs/images/theme-kanagawa.jpg" alt="The Kanagawa theme with the Super menu open"><br>Kanagawa</td>
+    <td width="33%" align="center"><img src="docs/images/theme-everforest-light.jpg" alt="The Everforest Light theme with the Super menu open"><br>Everforest Light</td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="docs/images/theme-nightfox.jpg" alt="The Nightfox theme with the Super menu open"><br>Nightfox</td>
+    <td width="33%" align="center"><img src="docs/images/theme-rose-pine.jpg" alt="The Rosé Pine theme with the Super menu open"><br>Rosé Pine</td>
+    <td width="33%" align="center"><img src="docs/images/theme-nord.jpg" alt="The Nord theme with the Super menu open"><br>Nord</td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="docs/images/theme-solarized-dark.jpg" alt="The Solarized Dark theme with the Super menu open"><br>Solarized Dark</td>
+    <td width="33%" align="center"><img src="docs/images/theme-monokai-pro.jpg" alt="The Monokai Pro theme with the Super menu open"><br>Monokai Pro</td>
+    <td width="33%" align="center"><img src="docs/images/theme-hackerman.jpg" alt="The Hackerman theme with the Super menu open"><br>Hackerman</td>
+  </tr>
+</table>
+
+The themes come from [ondara-themes](https://github.com/tmac2k/ondara-themes),
+shared with Ondara for macOS. More on how theming works under
+[Themes](#themes).
+
+## Install
+
+```sh
+git clone --recurse-submodules https://github.com/tmac2k/ondara-gnome.git
+cd ondara-gnome
+./install.sh
+```
+
+The installer asks what to set up and changes nothing until you confirm.
+`./uninstall.sh` removes exactly what it installed. See [Building](#building)
+for every option.
 
 ## Keys
 
@@ -321,6 +416,20 @@ This starts `gnome-shell --devkit` on GNOME 49+, which needs the Mutter devkit
 (Ubuntu package `mutter-dev-bin`), or `--nested --wayland` on 46–48. The
 nested session keeps its settings in a separate dconf database, so it can't
 change your real session. To follow the logs, run `journalctl -f -o cat /usr/bin/gnome-shell`.
+
+### Screenshots
+
+```sh
+npm run screenshots -- --themes dracula,catppuccin-latte
+```
+
+This builds the extension, runs a headless GNOME Shell (nothing appears on
+screen), and saves a desktop, a Files and Neovim window, and the Super menu
+for each theme, plus the menu's Themes and Keybinds pages and the overview,
+to `screenshots/` (gitignored). Leave out `--themes` to capture every bundled
+theme (about 6 MB each). The session runs with a throwaway home, config and
+dconf, so it can't touch your own settings, apps or disks. See
+`scripts/screenshots.sh --help` for the other options.
 
 ## Conflicts
 

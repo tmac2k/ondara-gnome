@@ -9,3 +9,6 @@ src/core/menu/bundled-themes.ts
 tools/wallpaper-gen/raw/
 tools/wallpaper-gen/out/
 tools/wallpaper-gen/sheet.jpg
+
+# Theme screenshots (npm run screenshots): ~6 MB per theme, pick from here
+screenshots/
