@@ -606,6 +606,7 @@ SUDO_KEEPALIVE=""
 cleanup() {
     stop_tail
     [[ -z "$SUDO_KEEPALIVE" ]] || kill "$SUDO_KEEPALIVE" 2>/dev/null || true
+    panel_mode_restore
     [[ ! -t 1 ]] || printf '\033[?25h'
 }
 trap cleanup EXIT
@@ -639,6 +640,8 @@ fi
 sudo() { command sudo -n "$@"; }
 export -f sudo
 
+# Ubuntu's Panel mode stays off until the install finishes; cleanup puts it back.
+panel_mode_pause
 install_selected
 
 status=0

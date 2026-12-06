@@ -90,3 +90,35 @@ dock_setup() {
     fi
     if $new; then echo "The dock appears after you log out and back in."; fi
 }
+
+# ---- Ubuntu's Panel mode, off while installing ----
+# Ubuntu's "Panel mode" switch (Settings > Ubuntu Desktop > Dock) is the
+# dock's extend-height key: the dock stretches the full height of the screen
+# and sits fixed against its edge. install.sh turns it off on Ubuntu before
+# the first step and back on when it exits, however it exits.
+PANEL_MODE_PAUSED=false
+PANEL_MODE_USER_VALUE=""
+
+panel_mode_pause() {
+    [ -r /etc/os-release ] && [ "$(. /etc/os-release; printf '%s' "${ID:-}")" = ubuntu ] || return 0
+    [ "$(dock_gsettings get extend-height 2>/dev/null)" = true ] || return 0
+    # Empty when Panel mode is on only by Ubuntu's default; then putting it
+    # back means resetting the key, not pinning it on.
+    if command -v dconf >/dev/null; then
+        PANEL_MODE_USER_VALUE=$(dconf read /org/gnome/shell/extensions/dash-to-dock/extend-height 2>/dev/null || true)
+    else
+        PANEL_MODE_USER_VALUE=true
+    fi
+    dock_gsettings set extend-height false 2>/dev/null || return 0
+    PANEL_MODE_PAUSED=true
+}
+
+panel_mode_restore() {
+    [ "$PANEL_MODE_PAUSED" = true ] || return 0
+    PANEL_MODE_PAUSED=false
+    if [ -n "$PANEL_MODE_USER_VALUE" ]; then
+        dock_gsettings set extend-height true 2>/dev/null || true
+    else
+        dock_gsettings reset extend-height 2>/dev/null || true
+    fi
+}
