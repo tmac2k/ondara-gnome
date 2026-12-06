@@ -17,6 +17,7 @@ import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {dockTint, rgbFloats, type DockTint as Tint} from '../core/dock-tint.js';
@@ -41,21 +42,31 @@ if (a > 0.0) {
 }
 `;
 
-interface UniformSetter {
-    set_uniform_float(name: string, components: number, value: number[]): void;
-}
+// Shell.GLSLEffect rather than Clutter.ShaderEffect: ShaderEffect's
+// snippet vfunc (get_static_snippet) only exists on newer Mutter, and
+// registering a class that overrides a missing vfunc throws, taking the
+// whole extension down. GLSLEffect is what GNOME's own lightbox uses.
+// GNOME 46 names the hook enum Shell.SnippetHook; later ones use Cogl's.
+const FRAGMENT_HOOK: Cogl.SnippetHook =
+    (Shell as unknown as {SnippetHook?: {FRAGMENT: Cogl.SnippetHook}}).SnippetHook?.FRAGMENT ??
+    Cogl.SnippetHook.FRAGMENT;
 
 const DuotoneEffect = GObject.registerClass(
-class DuotoneEffect extends Clutter.ShaderEffect {
-    vfunc_get_static_snippet(): Cogl.Snippet {
-        return Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, DECLARATIONS, CODE);
+class DuotoneEffect extends Shell.GLSLEffect {
+    private _shadowLoc = -1;
+    private _highlightLoc = -1;
+
+    vfunc_build_pipeline(): void {
+        this.add_glsl_snippet(FRAGMENT_HOOK, DECLARATIONS, CODE, false);
     }
 
     setTint(t: Tint): void {
-        // set_uniform_float is GJS's override, missing from the typings.
-        const self = this as unknown as UniformSetter;
-        self.set_uniform_float('shadow_color', 3, rgbFloats(t.shadow));
-        self.set_uniform_float('highlight_color', 3, rgbFloats(t.highlight));
+        if (this._shadowLoc < 0) {
+            this._shadowLoc = this.get_uniform_location('shadow_color');
+            this._highlightLoc = this.get_uniform_location('highlight_color');
+        }
+        this.set_uniform_float(this._shadowLoc, 3, rgbFloats(t.shadow));
+        this.set_uniform_float(this._highlightLoc, 3, rgbFloats(t.highlight));
         this.queue_repaint();
     }
 });
