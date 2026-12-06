@@ -20,6 +20,9 @@
 #   --out DIR        where to save (default: screenshots/, gitignored)
 #   --size WxH       virtual monitor size (default: 1920x1080)
 #   --themes LIST    comma-separated theme ids (default: every bundled theme)
+#   --background THEME=FILE
+#                    start THEME on this wallpaper from its backgrounds folder
+#                    instead of its default (repeat for more themes)
 #   --no-apps        skip the windows shots and don't open any apps
 #   --no-dock        don't turn on the Ubuntu dock
 #   --no-build       use build/ as it is instead of rebuilding
@@ -78,6 +81,11 @@ if [ "${1:-}" = "--inner" ]; then
     if [ "$DOCK" = 1 ]; then
         gsettings set org.gnome.shell.extensions.dash-to-dock show-mounts false 2>/dev/null || true
         gsettings set org.gnome.shell.extensions.dash-to-dock show-trash false 2>/dev/null || true
+    fi
+
+    if [ -n "$BACKGROUNDS" ]; then
+        gsettings --schemadir "$XDG_DATA_HOME/gnome-shell/extensions/$UUID/schemas" \
+            set org.gnome.shell.extensions.ondara theme-backgrounds "{$BACKGROUNDS}"
     fi
 
     gnome-shell --headless --virtual-monitor "$SIZE" >"$WORK/shell.log" 2>&1 &
@@ -160,6 +168,7 @@ fi
 OUT="$ROOT/screenshots"
 SIZE=1920x1080
 THEMES=""
+BACKGROUNDS=""
 APPS=1
 DOCK=1
 BUILD=1
@@ -169,6 +178,9 @@ while [ $# -gt 0 ]; do
         --out) OUT="$(realpath -m "$2")"; shift 2 ;;
         --size) SIZE="$2"; shift 2 ;;
         --themes) THEMES="$2"; shift 2 ;;
+        --background)
+            [[ "$2" == ?*=?* ]] || { echo "--background wants THEME=FILE" >&2; exit 2; }
+            BACKGROUNDS+="${BACKGROUNDS:+, }'${2%%=*}': '${2#*=}'"; shift 2 ;;
         --no-apps) APPS=0; shift ;;
         --no-dock) DOCK=0; shift ;;
         --no-build) BUILD=0; shift ;;
@@ -240,7 +252,7 @@ chmod +x "$WORK/bin/code"
 mkdir -p "$OUT"
 echo "Saving screenshots to $OUT" >&2
 
-export OUT SIZE THEMES APPS DOCK WORK ROOT
+export OUT SIZE THEMES BACKGROUNDS APPS DOCK WORK ROOT
 export HOME="$WORK/home" TMPDIR="$WORK/tmp" XDG_RUNTIME_DIR="$WORK/runtime" PATH="$WORK/bin:$PATH"
 export XDG_DATA_HOME="$DATA" XDG_CONFIG_HOME="$WORK/config" XDG_CACHE_HOME="$WORK/cache" XDG_STATE_HOME="$WORK/state"
 export ONDARA_SCREENSHOT_SESSION="$WORK"
