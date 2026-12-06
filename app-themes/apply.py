@@ -18,6 +18,9 @@ ROOT = Path(__file__).resolve().parent
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "ondara"
+# Where snapd puts snaps' .desktop files; searched even when XDG_DATA_DIRS leaves
+# it out. The tests point it elsewhere so the machine's own snaps stay out of them.
+SNAP_DESKTOP = Path(os.environ.get("ONDARA_SNAP_DESKTOP_DIR") or "/var/lib/snapd/desktop")
 
 
 def read(path):
@@ -312,7 +315,7 @@ TERMINAL_SETTING = "/org/gnome/desktop/default-applications/terminal/"
 
 def desktop_id(names):
     roots = [DATA, *map(Path, (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")),
-             Path("/var/lib/snapd/desktop")]
+             SNAP_DESKTOP]
     for name in names:
         if any((root / "applications" / name).is_file() for root in roots):
             return name

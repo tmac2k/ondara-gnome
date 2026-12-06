@@ -234,7 +234,8 @@ elif os.path.exists(stored):
     const run = () => execFileSync(python, [join(bundle, 'apply.py'), '--defaults'], {
         stdio: 'inherit',
         env: {HOME: home, PATH: tools, XDG_CONFIG_HOME: join(home, 'config'), XDG_DATA_HOME: join(home, 'data'),
-            XDG_DATA_DIRS: join(home, 'none'), XDG_STATE_HOME: join(home, 'state'), XDG_CURRENT_DESKTOP: 'GNOME'},
+            XDG_DATA_DIRS: join(home, 'none'), ONDARA_SNAP_DESKTOP_DIR: join(home, 'none'), XDG_STATE_HOME: join(home, 'state'),
+            XDG_CURRENT_DESKTOP: 'GNOME'},
     });
     run();
     run();
@@ -281,7 +282,7 @@ else:
     const run = () => execFileSync(python, [join(bundle, 'apply.py'), '--defaults'], {
         stdio: 'inherit',
         env: {HOME: home, PATH: tools, XDG_CONFIG_HOME: join(home, 'config'), XDG_DATA_HOME: join(home, 'data'),
-            XDG_DATA_DIRS: join(home, 'none'), XDG_STATE_HOME: join(home, 'state')},
+            XDG_DATA_DIRS: join(home, 'none'), ONDARA_SNAP_DESKTOP_DIR: join(home, 'none'), XDG_STATE_HOME: join(home, 'state')},
     });
     run();
     run();
