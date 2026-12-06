@@ -63,6 +63,35 @@ function label(text: string, style: string, expand = false): St.Label {
     return l;
 }
 
+/** Clutter.KeyController, new in GNOME 51 and missing from the typings. */
+interface KeyController extends Clutter.Action {
+    connect(signal: 'key-press', handler: () => boolean): number;
+    get_key(): [unknown, number, ...unknown[]];
+    get_state(): [unknown, number, number, number];
+}
+
+/**
+ * Call `handler` for each key press in `text`, before the text acts on it.
+ * From GNOME 51 the text handles Enter and the caret keys ahead of its
+ * 'key-press-event' signal, so those never get there; a key controller in the
+ * capture phase sees every key. Older releases only have the signal.
+ */
+function watchKeys(text: Clutter.Text, handler: (key: number, state: number) => boolean): void {
+    const Controller = (Clutter as unknown as {KeyController?: new () => KeyController}).KeyController;
+    if (!Controller) {
+        text.connect('key-press-event', (_a: Clutter.Actor, event: Clutter.Event) =>
+            handler(event.get_key_symbol(), event.get_state()));
+        return;
+    }
+    const controller = new Controller();
+    controller.connect('key-press', () => {
+        const [, key] = controller.get_key();
+        const [, pressed, latched, locked] = controller.get_state();
+        return handler(key, pressed | latched | locked);
+    });
+    text.add_action_full('ondara-menu-keys', Clutter.EventPhase.CAPTURE, controller);
+}
+
 export class SuperMenu {
     private _host: MenuHost;
     private _model: MenuModel | null = null;
@@ -245,7 +274,7 @@ export class SuperMenu {
             this._model.setQuery(this._entry!.get_text());
             this._render();
         });
-        text.connect('key-press-event', (_a: Clutter.Actor, event: Clutter.Event) => this._onKey(event));
+        watchKeys(text, (key, state) => this._onKey(key, state));
 
         this._grab = Main.pushModal(this._backdrop, {actionMode: Shell.ActionMode.POPUP});
         this._entry.grab_key_focus();
@@ -261,12 +290,10 @@ export class SuperMenu {
 
     // ------------------------------------------------------------ keys
 
-    private _onKey(event: Clutter.Event): boolean {
+    private _onKey(key: number, state: number): boolean {
         const m = this._model;
         if (!m)
             return Clutter.EVENT_PROPAGATE;
-        const key = event.get_key_symbol();
-        const state = event.get_state();
         const ctrl = (state & Clutter.ModifierType.CONTROL_MASK) !== 0;
         const text = this._entry?.get_text() ?? '';
         const caretAtEnd = () => {
