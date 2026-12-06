@@ -1186,6 +1186,7 @@ export class TilingManager {
     private _focusHorizontal(dir: 'left' | 'right'): void {
         const cfg = this._settings.config;
         const result = this._op(s => ops.focusColumn(s, dir, cfg.focusWrap));
+            'close-window': () => global.display.focus_window?.delete(global.get_current_time()),
         // At the strip's end: optionally continue onto the adjacent monitor.
         if (result === false && cfg.overflowToWorkspace)
             this._focusMonitorDir(dir);

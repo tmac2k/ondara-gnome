@@ -33,6 +33,7 @@ See [docs/SPEC.md](docs/SPEC.md) for the full product spec.
 | Super+Enter | Open a new Ghostty window |
 | Super+Shift+Enter | Open the default web browser |
 | Super+E | Open the home folder in the default file manager |
+| Super+W | Close the active window |
 
 You can rebind every key in the preferences window.
 
@@ -42,7 +43,7 @@ Open the Super menu with **Super+Space** and choose **Windows**:
 
 - **Scrolling** (the default) tiles windows in columns on a scrolling strip.
 - **Floating** gives every window back to GNOME as a normal floating window.
-  Super+Space, Super+Enter, Super+Shift+Enter and Super+E stay bound. GNOME's own
+  Super+Space, Super+Enter, Super+Shift+Enter, Super+E and Super+W stay bound. GNOME's own
   Super+arrow keys and edge tiling come back.
 
 The switch happens right away, with no need to log out. When you switch back

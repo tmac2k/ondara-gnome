@@ -435,6 +435,9 @@ const KEY_SECTIONS: [string, [string, string][]][] = [
         ['fullscreen', 'Fullscreen'], ['center-column', 'Center column'],
         ['toggle-float', 'Toggle floating'], ['reset-size', 'Reset size'],
     ]],
+    ['Close', [
+        ['close-window', 'Close the active window'],
+    ]],
 ];
 
 const MENU_KEYS: [string, string][] = [

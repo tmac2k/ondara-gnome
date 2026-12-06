@@ -247,3 +247,4 @@
     <key name="keybinding-move-monitor-left" type="as"><default><![CDATA[['<Super><Shift><Alt>Left']]]></default><summary>Move window to the monitor on the left</summary></key>
   </schema>
 </schemalist>
+    <key name="keybinding-close-window" type="as"><default><![CDATA[['<Super>w']]]></default><summary>Close the active window</summary></key>
