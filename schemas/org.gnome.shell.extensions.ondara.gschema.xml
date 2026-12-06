@@ -162,6 +162,11 @@
       <summary>Hide GNOME's workspace-switcher popup</summary>
       <description>The row of dots GNOME shows in the middle of the screen on every workspace switch. The slide animation and top-bar workspace indicator are unaffected.</description>
     </key>
+    <key name="tint-dock-icons" type="b">
+      <default>false</default>
+      <summary>Recolor the dock's icons in the theme's accent</summary>
+      <description>Each app icon in the dock and the overview's dash is redrawn in shades of the chosen theme's accent color. Needs a theme to be chosen.</description>
+    </key>
     <key name="lock-blank-delay" type="i">
       <range min="0" max="3600"/>
       <default>60</default>
@@ -244,7 +249,7 @@
     <key name="keybinding-open-terminal" type="as"><default><![CDATA[['<Super>Return', '<Super>KP_Enter']]]></default><summary>Open a new Ghostty window</summary></key>
     <key name="keybinding-open-browser" type="as"><default><![CDATA[['<Super><Shift>Return', '<Super><Shift>KP_Enter']]]></default><summary>Open the default web browser</summary></key>
     <key name="keybinding-open-files" type="as"><default><![CDATA[['<Super>e']]]></default><summary>Open the file manager</summary></key>
-    <key name="keybinding-move-monitor-left" type="as"><default><![CDATA[['<Super><Shift><Alt>Left']]]></default><summary>Move window to the monitor on the left</summary></key>
     <key name="keybinding-close-window" type="as"><default><![CDATA[['<Super>w']]]></default><summary>Close the active window</summary></key>
+    <key name="keybinding-move-monitor-left" type="as"><default><![CDATA[['<Super><Shift><Alt>Left']]]></default><summary>Move window to the monitor on the left</summary></key>
   </schema>
 </schemalist>

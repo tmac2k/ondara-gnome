@@ -239,7 +239,7 @@ function appearancePage(settings: Gio.Settings): Adw.PreferencesPage {
     themes.add(themeRow);
     page.add(themes);
     page.add(backgroundsGroup(settings, palettes));
-    const dock = dockGroup();
+    const dock = dockGroup(settings);
     if (dock)
         page.add(dock);
 
@@ -419,8 +419,8 @@ function isModifierKey(keyval: number): boolean {
     return names.some(n => Gdk.keyval_from_name(n) === keyval);
 }
 
-/** Appearance › Dock: the dock's transparency and icon size, the same choices as the Super menu. */
-function dockGroup(): Adw.PreferencesGroup | null {
+/** Appearance › Dock: the dock's transparency and icon size (the same choices as the Super menu), and tinted icons. */
+function dockGroup(settings: Gio.Settings): Adw.PreferencesGroup | null {
     const dock = new DockService();
     if (!dock.available)
         return null;
@@ -478,6 +478,8 @@ function dockGroup(): Adw.PreferencesGroup | null {
     row.connect('destroy', () => dock.destroy());
     g.add(row);
     g.add(sizeRow);
+    g.add(switchRow(settings, 'tint-dock-icons', 'Icons in the theme\'s colors',
+        'Redraw every app icon in shades of the theme\'s accent'));
     return g;
 }
 

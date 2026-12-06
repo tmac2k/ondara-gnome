@@ -28,6 +28,7 @@ import type {SettingsAdapter} from './adapters/settings.js';
 import {classify, guard, isIgnorable, WindowTracker} from './adapters/windows.js';
 import {ThemeService} from './adapters/theme.js';
 import {PanelStyle} from './ui/panel-style.js';
+import {DockTint} from './ui/dock-tint.js';
 import {WorkspacePrefs} from './adapters/workspace-prefs.js';
 import {
     monitorInfo, neighborMonitor, StripRegistry, workAreaFor, type StripRef,
@@ -90,6 +91,7 @@ export class TilingManager {
     private _workspacePrefs: WorkspacePrefs;
     private _theme: ThemeService;
     private _panelStyle: PanelStyle;
+    private _dockTint: DockTint;
     private _menu: MenuController;
     private _tracker: WindowTracker;
     private _recs = new Map<Meta.Window, WinRec>();
@@ -117,6 +119,7 @@ export class TilingManager {
         this._workspacePrefs = new WorkspacePrefs(settings);
         this._theme = new ThemeService(settings);
         this._panelStyle = new PanelStyle(() => this._theme.chosen);
+        this._dockTint = new DockTint(() => this._theme.chosen, () => settings.config.tintDockIcons);
         this._menu = new MenuController(settings, this._theme, info);
         this._logo = new Logo(info.path, () => this._menu.toggle());
         this._workspaceBar = new WorkspaceBar(() => settings.config.alwaysShownWorkspaces, () => this._theme.accent);
@@ -154,6 +157,7 @@ export class TilingManager {
         this._settings.onChanged(key => this._onSettingChanged(key));
         this._theme.syncApps();
         this._panelStyle.enable();
+        this._dockTint.enable();
         this._logo.enable();
         if (this._settings.config.numberedIndicator)
             this._workspaceBar.enable();
@@ -177,6 +181,7 @@ export class TilingManager {
         this._workspaceBar.disable();
         this._logo.disable();
         this._panelStyle.disable();
+        this._dockTint.disable();
         this._workspacePrefs.restore();
         this._workspacePopup.disable();
         this._lockScreen.disable();
@@ -981,6 +986,10 @@ export class TilingManager {
             this._borders.forEach(b => b.refreshStyle());
             this._workspaceBar.refresh();
             this._panelStyle.refresh();
+            this._dockTint.refresh();
+            return;
+        case 'tint-dock-icons':
+            this._dockTint.refresh();
             return;
         }
         // The rest only matter while windows are tiled.
