@@ -84,6 +84,11 @@ most. A few of them:
     <td width="33%" align="center"><img src="docs/images/theme-monokai-pro.jpg" alt="The Monokai Pro theme with the Super menu open"><br>Monokai Pro</td>
     <td width="33%" align="center"><img src="docs/images/theme-hackerman.jpg" alt="The Hackerman theme with the Super menu open"><br>Hackerman</td>
   </tr>
+  <tr>
+    <td width="33%" align="center"><img src="docs/images/theme-night-shift.jpg" alt="The Night Shift theme with the Super menu open"><br>Night Shift</td>
+    <td width="33%" align="center"><img src="docs/images/theme-neon.jpg" alt="The Neon theme with the Super menu open"><br>Neon</td>
+    <td width="33%" align="center"><img src="docs/images/theme-github-dark.jpg" alt="The GitHub Dark theme with the Super menu open"><br>GitHub Dark</td>
+  </tr>
 </table>
 
 The themes come from [ondara-themes](https://github.com/tmac2k/ondara-themes),
