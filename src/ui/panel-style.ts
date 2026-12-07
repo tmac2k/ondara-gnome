@@ -27,6 +27,8 @@ export class PanelStyle {
     private _sheetTheme: St.Theme | null = null;
     private _sheetCss = '';
     private _sheetSerial = 0;
+    /** True while _loadSheet changes the theme's sheets (they emit 'changed'). */
+    private _loading = false;
 
     /** `palette` gives the chosen theme, or null when none was picked. */
     constructor(palette: () => Palette | null) {
@@ -46,10 +48,13 @@ export class PanelStyle {
             this.refresh();
         });
         this._connect(Main.sessionMode, 'updated', () => this.refresh());
-        // A new shell theme (e.g. GNOME switching light/dark) drops our sheet.
-        // Loading our own sheet also emits 'changed' on the same theme, so only
-        // a different theme object counts; otherwise this would recurse forever.
+        // GNOME switching light/dark builds a new shell theme and copies our
+        // sheet into it; reload ours there so the copy is swapped, not stacked.
+        // Loading or unloading our own sheet also emits 'changed', so only a
+        // different theme object counts; otherwise this would recurse forever.
         this._connect(St.ThemeContext.get_for_stage(global.stage), 'changed', () => {
+            if (this._loading)
+                return;
             const theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
             if (theme === this._sheetTheme)
                 return;
@@ -85,10 +90,30 @@ export class PanelStyle {
     private _loadSheet(css: string | null): void {
         if (css === this._sheetCss && (css === null || this._sheet))
             return;
+        this._loading = true;
+        try {
+            this._swapSheet(css);
+        } finally {
+            this._loading = false;
+        }
+    }
+
+    private _swapSheet(css: string | null): void {
         const theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
+        // Every popup sheet of ours in this theme goes, not just the last one we
+        // loaded: GNOME carries sheets over into each new theme it builds.
+        const dir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'ondara']);
+        for (const file of theme.get_custom_stylesheets()) {
+            if (file.get_parent()?.get_path() !== dir || !file.get_basename()?.startsWith('popups-'))
+                continue;
+            theme.unload_stylesheet(file);
+            try {
+                file.delete(null);
+            } catch {
+                // Already gone.
+            }
+        }
         if (this._sheet) {
-            if (this._sheetTheme === theme)
-                theme.unload_stylesheet(this._sheet);
             try {
                 this._sheet.delete(null);
             } catch {
@@ -101,13 +126,11 @@ export class PanelStyle {
         if (!css)
             return;
         try {
-            const dir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'ondara']);
             GLib.mkdir_with_parents(dir, 0o755);
             // A fresh name each time, so St never reuses a stale parse of the file.
             const file = Gio.File.new_for_path(GLib.build_filenamev([dir, `popups-${++this._sheetSerial}.css`]));
             file.replace_contents(new TextEncoder().encode(css), null, false,
                 Gio.FileCreateFlags.REPLACE_DESTINATION, null);
-            // Set these first: load_stylesheet emits 'changed' synchronously.
             this._sheet = file;
             this._sheetTheme = theme;
             this._sheetCss = css;
