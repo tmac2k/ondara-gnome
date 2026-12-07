@@ -692,7 +692,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#5ea2ff` | — |
 | Brown | `#685aff` | — |
 
-**Existing wallpapers (23):** `0-wallpaper_6_4k_3840x2160.png`, `1-neon-noir-overlook-with-sports-car.png`, `2-neon-waterfront-skyline-at-dusk.png`, `3-neon-rain-city-street.png`, `4-neon-magenta-cosmic-haze.png`, `6-lowpoly-eagle.jpg`, `7-cyber-hacker.jpg`, `Neon Reflections Over the Cyberpunk Skyline-2.png`, `Neon Skyline Over Reflective Terrace-1.png`, `Neon_Cyberpunk_Skyline_4K_3840x2160.png`, `Neon_Skyline_Terrace_4K_3840x2160.png`, `Rainy_Cyberpunk_Walkway_4K_3840x2160.png`, `UNIX_cyberpunk_wallpaper_4K_3840x2160.png`, `neon-01-geometric.jpg`, `neon-02-pixel-art.jpg`, `neon-03-anime-landscape.jpg`, `neon-04-retro-poster.jpg`, `neon-05-painterly.jpg`, `neon-06-cinematic-scifi.jpg`, `wallpaper_02_glass_pavilion_4k_3840x2160.png`, `wallpaper_05_4K_3840x2160.png`, `wallpaper_10_4k_3840x2160.png`, `wallpaper_7_4k_3840x2160.png`
+**Existing wallpapers (21):** `0-wallpaper_6_4k_3840x2160.png`, `1-neon-noir-overlook-with-sports-car.png`, `2-neon-waterfront-skyline-at-dusk.png`, `4-neon-magenta-cosmic-haze.png`, `6-lowpoly-eagle.jpg`, `7-cyber-hacker.jpg`, `Neon Reflections Over the Cyberpunk Skyline-2.png`, `Neon Skyline Over Reflective Terrace-1.png`, `Neon_Cyberpunk_Skyline_4K_3840x2160.png`, `Neon_Skyline_Terrace_4K_3840x2160.png`, `Rainy_Cyberpunk_Walkway_4K_3840x2160.png`, `neon-01-geometric.jpg`, `neon-02-pixel-art.jpg`, `neon-03-anime-landscape.jpg`, `neon-04-retro-poster.jpg`, `neon-05-painterly.jpg`, `neon-06-cinematic-scifi.jpg`, `wallpaper_02_glass_pavilion_4k_3840x2160.png`, `wallpaper_05_4K_3840x2160.png`, `wallpaper_10_4k_3840x2160.png`, `wallpaper_7_4k_3840x2160.png`
 
 ---
 
