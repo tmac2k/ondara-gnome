@@ -205,6 +205,22 @@ in `~/.local/share/ondara/themes/<id>/theme.json` and the wallpapers in
 `~/.local/share/ondara/backgrounds/<id>/`. VS Code gets an extra
 "Ondara Imported Theme" extension holding the imported theme you picked.
 
+### Ondara themes in Omarchy
+
+It works the other way too: every Ondara theme can be installed into
+Omarchy, each named `ondara-<id>` (Ondara Tokyo Night) so none clashes with
+Omarchy's own. On the Omarchy machine:
+
+```sh
+git clone --depth 1 https://github.com/tmac2k/ondara-themes.git
+cd ondara-themes
+python3 tools/export-omarchy.py ~/.config/omarchy/themes
+```
+
+Then pick one in Omarchy's theme menu (**Super + Ctrl + Shift + Space**), or
+run `omarchy-theme-set ondara-tokyo-night`. Updating and removing them is in
+[ondara-themes' README](https://github.com/tmac2k/ondara-themes#omarchy).
+
 **Appearance › Uninstall Themes** removes one imported theme, or all of them
 with **Uninstall All Themes**, along with their wallpapers. If the theme you're
 using is removed, Ondara switches back to its default theme. The themes bundled

@@ -37,10 +37,14 @@ export function listBackgrounds(themeId: string): string[] {
         .map(n => GLib.build_filenamev([backgroundsDir(themeId), n]));
 }
 
-/** "2-misty-lake.jpg" -> "Misty Lake"; "nord/nord-03-anime-landscape.jpg" -> "Anime Landscape". */
+/**
+ * "2-misty-lake.jpg" -> "Misty Lake"; "nord/nord-03-anime-landscape.jpg" -> "Anime Landscape".
+ * The wallpaper a theme starts on carries a 0-0_ prefix (ondara-themes sorts it first that way),
+ * which is dropped: "0-0_5-dusk-wave.jpg" -> "Dusk Wave".
+ */
 export function backgroundLabel(path: string): string {
     const theme = GLib.path_get_basename(GLib.path_get_dirname(path));
-    let base = GLib.path_get_basename(path).replace(IMAGE_TYPES, '');
+    let base = GLib.path_get_basename(path).replace(IMAGE_TYPES, '').replace(/^0-0_/, '');
     if (theme && base.toLowerCase().startsWith(`${theme.toLowerCase()}-`))
         base = base.slice(theme.length + 1);
     base = base.replace(/^\d+[-_ ]+/, '');

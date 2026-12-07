@@ -321,7 +321,7 @@ ghostty_setup() {
 # src/core/menu/palette.ts), so images the user added there come along.
 BG_DEST="${XDG_DATA_HOME:-$HOME/.local/share}/ondara/backgrounds"
 copy_wallpapers() {
-    local src rel added=0 pair
+    local src rel old new added=0 pair
     [ -d themes/themes ] || return 0
     for pair in mr-robot:night-shift solaris:solaris-dark glacier:sora tmac2k:neon; do
         if [ -d "$BG_DEST/${pair%%:*}" ] && [ ! -e "$BG_DEST/${pair#*:}" ]; then
@@ -334,6 +334,17 @@ copy_wallpapers() {
         rel=${src##*/}
         [ -e "$BG_DEST/sora/sora-${rel#glacier-}" ] || mv "$src" "$BG_DEST/sora/sora-${rel#glacier-}" || return 1
     done
+    # The wallpaper each theme starts on is named 0-0_<name> (ondara-themes
+    # 0.5.0), so it sorts first everywhere. The copy installed under its old
+    # name takes the new one, rather than showing up twice.
+    while IFS= read -r -d '' src; do
+        rel=${src#themes/themes/}
+        new="$BG_DEST/${rel%%/*}/${src##*/}"
+        old="${new%/*}/${src##*/0-0_}"
+        if [ -f "$old" ] && [ ! -e "$new" ]; then
+            mv "$old" "$new" || return 1
+        fi
+    done < <(find themes/themes -path '*/backgrounds/0-0_*' -type f -print0)
     # themes/themes/<theme>/backgrounds/<image> goes to $BG_DEST/<theme>/<image>.
     while IFS= read -r -d '' src; do
         rel=${src#themes/themes/}

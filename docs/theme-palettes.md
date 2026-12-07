@@ -5,7 +5,7 @@ All 33 themes bundled with Ondara, with the exact colors each one uses, for desi
 ## Specs
 
 - **Resolution:** 3840 × 2160 (4K, 16:9). Deliver as PNG (flat/gradient art) or high-quality JPG (illustrations/photo-like art).
-- **Naming:** `<n>-<short-description>.<ext>`, e.g. `5-misty-pines.jpg`. The number orders them in the wallpaper picker.
+- **Naming:** `<n>-<short-description>.<ext>`, e.g. `5-misty-pines.jpg`. The number orders them in the wallpaper picker. The one a theme starts on is renamed `0-0_<name>` (e.g. `0-0_5-misty-pines.jpg`) so it sorts first everywhere, Omarchy included.
 - **Delivery:** one folder per theme, named with the theme's **id** below (e.g. `tokyo-night/`); wallpapers live in ondara-themes at `themes/<id>/backgrounds/`.
 - **Readability:** windows, the top bar and the menu sit over the wallpaper. Keep the overall image close to the theme's **Background** tones and avoid busy, high-contrast detail behind the center of the screen.
 - **Light themes** need light wallpapers; **dark themes** need dark ones.
@@ -108,7 +108,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#73d0ff` | `#88d7ff` |
 | Magenta | `#dfbfff` | `#e4c9ff` |
 
-**Existing wallpapers (14):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-desert-mirage.jpg`, `6-lowpoly-desert-road.jpg`, `7-cyber-satellite-dishes.jpg`, `ayu-mirage-01-geometric.jpg`, `ayu-mirage-02-pixel-art.jpg`, `ayu-mirage-03-anime-landscape.jpg`, `ayu-mirage-04-retro-poster.jpg`, `ayu-mirage-05-painterly.jpg`, `ayu-mirage-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_5-desert-mirage.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `6-lowpoly-desert-road.jpg`, `7-cyber-satellite-dishes.jpg`, `ayu-mirage-01-geometric.jpg`, `ayu-mirage-02-pixel-art.jpg`, `ayu-mirage-03-anime-landscape.jpg`, `ayu-mirage-04-retro-poster.jpg`, `ayu-mirage-05-painterly.jpg`, `ayu-mirage-06-cinematic-scifi.jpg`
 
 ---
 
@@ -141,7 +141,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#f5c2e7` | — |
 | Brown | `#f2cdcd` | — |
 
-**Existing wallpapers (11):** `0-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-stargazing-cat.jpg`, `7-cyber-robot.jpg`, `catppuccin-01-geometric.jpg`, `catppuccin-02-pixel-art.jpg`, `catppuccin-03-anime-landscape.jpg`, `catppuccin-04-retro-poster.jpg`, `catppuccin-05-painterly.jpg`, `catppuccin-06-cinematic-scifi.jpg`
+**Existing wallpapers (11):** `0-0_catppuccin-03-anime-landscape.jpg`, `0-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-stargazing-cat.jpg`, `7-cyber-robot.jpg`, `catppuccin-01-geometric.jpg`, `catppuccin-02-pixel-art.jpg`, `catppuccin-04-retro-poster.jpg`, `catppuccin-05-painterly.jpg`, `catppuccin-06-cinematic-scifi.jpg`
 
 ---
 
@@ -174,7 +174,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#c27d96` | `#d991aa` |
 | Brown | `#8a6a55` | — |
 
-**Existing wallpapers (9):** `0-plain.png`, `6-lowpoly-coral-peak.jpg`, `7-cyber-mainframe.jpg`, `dark-01-geometric.jpg`, `dark-02-pixel-art.jpg`, `dark-03-anime-landscape.jpg`, `dark-04-retro-poster.jpg`, `dark-05-painterly.jpg`, `dark-06-cinematic-scifi.jpg`
+**Existing wallpapers (8):** `0-0_0-plain.png`, `6-lowpoly-coral-peak.jpg`, `7-cyber-mainframe.jpg`, `dark-01-geometric.jpg`, `dark-03-anime-landscape.jpg`, `dark-04-retro-poster.jpg`, `dark-05-painterly.jpg`, `dark-06-cinematic-scifi.jpg`
 
 ---
 
@@ -206,7 +206,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#bd93f9` | `#c7a3fa` |
 | Magenta | `#ff79c6` | `#ff8dcf` |
 
-**Existing wallpapers (14):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-moonlit-castle.jpg`, `6-lowpoly-crane-dusk.jpg`, `7-cyber-retro-computer.jpg`, `dracula-01-geometric.jpg`, `dracula-02-pixel-art.jpg`, `dracula-03-anime-landscape.jpg`, `dracula-04-retro-poster.jpg`, `dracula-05-painterly.jpg`, `dracula-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_5-moonlit-castle.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `6-lowpoly-crane-dusk.jpg`, `7-cyber-retro-computer.jpg`, `dracula-01-geometric.jpg`, `dracula-02-pixel-art.jpg`, `dracula-03-anime-landscape.jpg`, `dracula-04-retro-poster.jpg`, `dracula-05-painterly.jpg`, `dracula-06-cinematic-scifi.jpg`
 
 ---
 
@@ -271,7 +271,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#58a6ff` | `#71b3ff` |
 | Magenta | `#bc8cff` | `#c69dff` |
 
-**Existing wallpapers (14):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-nebula.jpg`, `6-lowpoly-observatory.jpg`, `7-cyber-chip.jpg`, `github-dark-01-geometric.jpg`, `github-dark-02-pixel-art.jpg`, `github-dark-03-anime-landscape.jpg`, `github-dark-04-retro-poster.jpg`, `github-dark-05-painterly.jpg`, `github-dark-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_1-glow.png`, `0-plain.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-nebula.jpg`, `6-lowpoly-observatory.jpg`, `7-cyber-chip.jpg`, `github-dark-01-geometric.jpg`, `github-dark-02-pixel-art.jpg`, `github-dark-03-anime-landscape.jpg`, `github-dark-04-retro-poster.jpg`, `github-dark-05-painterly.jpg`, `github-dark-06-cinematic-scifi.jpg`
 
 ---
 
@@ -304,7 +304,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#b16286` | `#d3869b` |
 | Brown | `#a96b2c` | — |
 
-**Existing wallpapers (11):** `0-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-bear-ridge.jpg`, `7-cyber-mainframe.jpg`, `gruvbox-01-geometric.jpg`, `gruvbox-02-pixel-art.jpg`, `gruvbox-03-anime-landscape.jpg`, `gruvbox-04-retro-poster.jpg`, `gruvbox-05-painterly.jpg`, `gruvbox-06-cinematic-scifi.jpg`
+**Existing wallpapers (11):** `0-0_gruvbox-05-painterly.jpg`, `0-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-bear-ridge.jpg`, `7-cyber-mainframe.jpg`, `gruvbox-01-geometric.jpg`, `gruvbox-02-pixel-art.jpg`, `gruvbox-03-anime-landscape.jpg`, `gruvbox-04-retro-poster.jpg`, `gruvbox-06-cinematic-scifi.jpg`
 
 ---
 
@@ -337,7 +337,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#86a7df` | `#cddbf4` |
 | Brown | `#287b51` | — |
 
-**Existing wallpapers (24):** `0-dark-teal-vignette.jpg`, `0-wall.png`, `1-glow.png`, `6-lowpoly-neon-grid-city.jpg`, `7-cyber-hacker.jpg`, `ai-waves-01.png`, `ai-waves-02.png`, `ai-waves-03.png`, `cinematic-teal-blurred-city-05.png`, `cinematic-teal-concrete-wall-04.png`, `cinematic-teal-diagonal-01.png`, `cinematic-teal-light-bars-03.png`, `cinematic-teal-lobby-wallpaper.png`, `cinematic-teal-particle-wave-08.png`, `cinematic-teal-rainy-street-06.png`, `hackerman-01-geometric.jpg`, `hackerman-02-pixel-art.jpg`, `hackerman-03-anime-landscape.jpg`, `hackerman-04-retro-poster.jpg`, `hackerman-05-painterly.jpg`, `hackerman-06-cinematic-scifi.jpg`, `midnight-blue-gradient.jpeg`, `navy-glow-gradient.jpg`, `teal-grunge-spotlight.jpg`
+**Existing wallpapers (24):** `0-0_cinematic-teal-lobby-wallpaper.png`, `0-dark-teal-vignette.jpg`, `0-wall.png`, `1-glow.png`, `6-lowpoly-neon-grid-city.jpg`, `7-cyber-hacker.jpg`, `ai-waves-01.png`, `ai-waves-02.png`, `ai-waves-03.png`, `cinematic-teal-blurred-city-05.png`, `cinematic-teal-concrete-wall-04.png`, `cinematic-teal-diagonal-01.png`, `cinematic-teal-light-bars-03.png`, `cinematic-teal-particle-wave-08.png`, `cinematic-teal-rainy-street-06.png`, `hackerman-01-geometric.jpg`, `hackerman-02-pixel-art.jpg`, `hackerman-03-anime-landscape.jpg`, `hackerman-04-retro-poster.jpg`, `hackerman-05-painterly.jpg`, `hackerman-06-cinematic-scifi.jpg`, `midnight-blue-gradient.jpeg`, `navy-glow-gradient.jpg`, `teal-grunge-spotlight.jpg`
 
 ---
 
@@ -369,7 +369,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#7e9cd8` | `#91abde` |
 | Magenta | `#957fb8` | `#a592c3` |
 
-**Existing wallpapers (14):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-dusk-wave.jpg`, `6-lowpoly-temple-swell.jpg`, `7-cyber-fiber-river.jpg`, `kanagawa-01-geometric.jpg`, `kanagawa-02-pixel-art.jpg`, `kanagawa-03-anime-landscape.jpg`, `kanagawa-04-retro-poster.jpg`, `kanagawa-05-painterly.jpg`, `kanagawa-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_5-dusk-wave.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `6-lowpoly-temple-swell.jpg`, `7-cyber-fiber-river.jpg`, `kanagawa-01-geometric.jpg`, `kanagawa-02-pixel-art.jpg`, `kanagawa-03-anime-landscape.jpg`, `kanagawa-04-retro-poster.jpg`, `kanagawa-05-painterly.jpg`, `kanagawa-06-cinematic-scifi.jpg`
 
 ---
 
@@ -401,7 +401,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#82aaff` | `#95b7ff` |
 | Magenta | `#c792ea` | `#cfa2ed` |
 
-**Existing wallpapers (14):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-lavender-clouds.jpg`, `6-lowpoly-deer-lake.jpg`, `7-cyber-keyboard-landscape.jpg`, `palenight-01-geometric.jpg`, `palenight-02-pixel-art.jpg`, `palenight-03-anime-landscape.jpg`, `palenight-04-retro-poster.jpg`, `palenight-05-painterly.jpg`, `palenight-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_palenight-04-retro-poster.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-lavender-clouds.jpg`, `6-lowpoly-deer-lake.jpg`, `7-cyber-keyboard-landscape.jpg`, `palenight-01-geometric.jpg`, `palenight-02-pixel-art.jpg`, `palenight-03-anime-landscape.jpg`, `palenight-05-painterly.jpg`, `palenight-06-cinematic-scifi.jpg`
 
 ---
 
@@ -433,7 +433,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#78dce8` | `#8ce1eb` |
 | Magenta | `#ab9df2` | `#b8acf4` |
 
-**Existing wallpapers (14):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-retro-sunset.jpg`, `6-lowpoly-desert-sunset.jpg`, `7-cyber-retro-computer.jpg`, `monokai-pro-01-geometric.jpg`, `monokai-pro-02-pixel-art.jpg`, `monokai-pro-03-anime-landscape.jpg`, `monokai-pro-04-retro-poster.jpg`, `monokai-pro-05-painterly.jpg`, `monokai-pro-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_5-retro-sunset.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `6-lowpoly-desert-sunset.jpg`, `7-cyber-retro-computer.jpg`, `monokai-pro-01-geometric.jpg`, `monokai-pro-02-pixel-art.jpg`, `monokai-pro-03-anime-landscape.jpg`, `monokai-pro-04-retro-poster.jpg`, `monokai-pro-05-painterly.jpg`, `monokai-pro-06-cinematic-scifi.jpg`
 
 ---
 
@@ -465,7 +465,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#82aaff` | `#95b7ff` |
 | Magenta | `#c792ea` | `#cfa2ed` |
 
-**Existing wallpapers (14):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-midnight-owl.jpg`, `6-lowpoly-owl-moon.jpg`, `7-cyber-network-globe.jpg`, `night-owl-01-geometric.jpg`, `night-owl-02-pixel-art.jpg`, `night-owl-03-anime-landscape.jpg`, `night-owl-04-retro-poster.jpg`, `night-owl-05-painterly.jpg`, `night-owl-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_6-lowpoly-owl-moon.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-midnight-owl.jpg`, `7-cyber-network-globe.jpg`, `night-owl-01-geometric.jpg`, `night-owl-02-pixel-art.jpg`, `night-owl-03-anime-landscape.jpg`, `night-owl-04-retro-poster.jpg`, `night-owl-05-painterly.jpg`, `night-owl-06-cinematic-scifi.jpg`
 
 ---
 
@@ -498,7 +498,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#8a7fc0` | `#a79ddb` |
 | Brown | `#6e5444` | — |
 
-**Existing wallpapers (24):** `0-dark-teal-vignette.jpg`, `0-wall.png`, `1-glow.png`, `6-lowpoly-night-train.jpg`, `7-cyber-server-corridor.jpg`, `ai-waves-01.png`, `ai-waves-02.png`, `ai-waves-03.png`, `cinematic-teal-blurred-city-05.png`, `cinematic-teal-concrete-wall-04.png`, `cinematic-teal-diagonal-01.png`, `cinematic-teal-light-bars-03.png`, `cinematic-teal-lobby-wallpaper.png`, `cinematic-teal-particle-wave-08.png`, `cinematic-teal-rainy-street-06.png`, `midnight-blue-gradient.jpeg`, `navy-glow-gradient.jpg`, `night-shift-01-geometric.jpg`, `night-shift-02-pixel-art.jpg`, `night-shift-03-anime-landscape.jpg`, `night-shift-04-retro-poster.jpg`, `night-shift-05-painterly.jpg`, `night-shift-06-cinematic-scifi.jpg`, `teal-grunge-spotlight.jpg`
+**Existing wallpapers (24):** `0-0_1-glow.png`, `0-dark-teal-vignette.jpg`, `0-wall.png`, `6-lowpoly-night-train.jpg`, `7-cyber-server-corridor.jpg`, `ai-waves-01.png`, `ai-waves-02.png`, `ai-waves-03.png`, `cinematic-teal-blurred-city-05.png`, `cinematic-teal-concrete-wall-04.png`, `cinematic-teal-diagonal-01.png`, `cinematic-teal-light-bars-03.png`, `cinematic-teal-lobby-wallpaper.png`, `cinematic-teal-particle-wave-08.png`, `cinematic-teal-rainy-street-06.png`, `midnight-blue-gradient.jpeg`, `navy-glow-gradient.jpg`, `night-shift-01-geometric.jpg`, `night-shift-02-pixel-art.jpg`, `night-shift-03-anime-landscape.jpg`, `night-shift-04-retro-poster.jpg`, `night-shift-05-painterly.jpg`, `night-shift-06-cinematic-scifi.jpg`, `teal-grunge-spotlight.jpg`
 
 ---
 
@@ -530,7 +530,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#719cd6` | `#86abdc` |
 | Magenta | `#9d79d6` | `#ac8ddc` |
 
-**Existing wallpapers (14):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-misty-pines.jpg`, `6-lowpoly-fox-pines.jpg`, `7-cyber-drone.jpg`, `nightfox-01-geometric.jpg`, `nightfox-02-pixel-art.jpg`, `nightfox-03-anime-landscape.jpg`, `nightfox-04-retro-poster.jpg`, `nightfox-05-painterly.jpg`, `nightfox-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_6-lowpoly-fox-pines.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-misty-pines.jpg`, `7-cyber-drone.jpg`, `nightfox-01-geometric.jpg`, `nightfox-02-pixel-art.jpg`, `nightfox-03-anime-landscape.jpg`, `nightfox-04-retro-poster.jpg`, `nightfox-05-painterly.jpg`, `nightfox-06-cinematic-scifi.jpg`
 
 ---
 
@@ -562,7 +562,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#81a1c1` | `#94afca` |
 | Magenta | `#b48ead` | `#bf9fb9` |
 
-**Existing wallpapers (14):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-arctic-fjord.jpg`, `6-lowpoly-wolf-aurora.jpg`, `7-cyber-satellite.jpg`, `nord-01-geometric.jpg`, `nord-02-pixel-art.jpg`, `nord-03-anime-landscape.jpg`, `nord-04-retro-poster.jpg`, `nord-05-painterly.jpg`, `nord-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_nord-06-cinematic-scifi.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-arctic-fjord.jpg`, `6-lowpoly-wolf-aurora.jpg`, `7-cyber-satellite.jpg`, `nord-01-geometric.jpg`, `nord-02-pixel-art.jpg`, `nord-03-anime-landscape.jpg`, `nord-04-retro-poster.jpg`, `nord-05-painterly.jpg`
 
 ---
 
@@ -594,7 +594,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#61afef` | `#79bbf1` |
 | Magenta | `#c678dd` | `#cf8ce2` |
 
-**Existing wallpapers (14):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-glass-planes.jpg`, `6-lowpoly-layered-ridges.jpg`, `7-cyber-node-network.jpg`, `one-dark-01-geometric.jpg`, `one-dark-02-pixel-art.jpg`, `one-dark-03-anime-landscape.jpg`, `one-dark-04-retro-poster.jpg`, `one-dark-05-painterly.jpg`, `one-dark-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-glass-planes.jpg`, `6-lowpoly-layered-ridges.jpg`, `7-cyber-node-network.jpg`, `one-dark-01-geometric.jpg`, `one-dark-02-pixel-art.jpg`, `one-dark-03-anime-landscape.jpg`, `one-dark-04-retro-poster.jpg`, `one-dark-05-painterly.jpg`, `one-dark-06-cinematic-scifi.jpg`
 
 ---
 
@@ -627,7 +627,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#c39be8` | `#d8b8f4` |
 | Brown | `#a07a5a` | — |
 
-**Existing wallpapers (18):** `0-glow.png`, `1-horizon.png`, `2-drift.png`, `3-cde-bricks.png`, `4-cde-mauve.png`, `6-lowpoly-ringed-planet.jpg`, `7-cyber-chip.jpg`, `solaris-dark-01-geometric.jpg`, `solaris-dark-02-pixel-art.jpg`, `solaris-dark-03-anime-landscape.jpg`, `solaris-dark-04-retro-poster.jpg`, `solaris-dark-05-painterly.jpg`, `solaris-dark-06-cinematic-scifi.jpg`, `Solaris_03_Purple_Cyberpunk_Skyline_4K_3840x2160.png`, `Solaris_07_Framed_Futuristic_Skyline_4K_3840x2160.png`, `Solaris_08_Purple_Nebula_4K_3840x2160.png`, `Solaris_09_Minimalist_Violet_Horizon_4K_3840x2160.png`, `Solaris_Purple_Sunset_01_4K_3840x2160.png`
+**Existing wallpapers (18):** `0-glow.png`, `1-horizon.png`, `2-drift.png`, `3-cde-bricks.png`, `4-cde-mauve.png`, `6-lowpoly-ringed-planet.jpg`, `7-cyber-chip.jpg`, `Solaris_03_Purple_Cyberpunk_Skyline_4K_3840x2160.png`, `Solaris_07_Framed_Futuristic_Skyline_4K_3840x2160.png`, `Solaris_08_Purple_Nebula_4K_3840x2160.png`, `Solaris_09_Minimalist_Violet_Horizon_4K_3840x2160.png`, `Solaris_Purple_Sunset_01_4K_3840x2160.png`, `solaris-dark-01-geometric.jpg`, `solaris-dark-02-pixel-art.jpg`, `solaris-dark-03-anime-landscape.jpg`, `solaris-dark-04-retro-poster.jpg`, `solaris-dark-05-painterly.jpg`, `solaris-dark-06-cinematic-scifi.jpg`
 
 ---
 
@@ -659,7 +659,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#268bd2` | `#479cd9` |
 | Magenta | `#d33682` | `#da5495` |
 
-**Existing wallpapers (14):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-deep-ocean.jpg`, `6-lowpoly-lighthouse.jpg`, `7-cyber-server-corridor.jpg`, `solarized-dark-01-geometric.jpg`, `solarized-dark-02-pixel-art.jpg`, `solarized-dark-03-anime-landscape.jpg`, `solarized-dark-04-retro-poster.jpg`, `solarized-dark-05-painterly.jpg`, `solarized-dark-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_solarized-dark-03-anime-landscape.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-deep-ocean.jpg`, `6-lowpoly-lighthouse.jpg`, `7-cyber-server-corridor.jpg`, `solarized-dark-01-geometric.jpg`, `solarized-dark-02-pixel-art.jpg`, `solarized-dark-04-retro-poster.jpg`, `solarized-dark-05-painterly.jpg`, `solarized-dark-06-cinematic-scifi.jpg`
 
 ---
 
@@ -692,7 +692,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#5ea2ff` | — |
 | Brown | `#685aff` | — |
 
-**Existing wallpapers (23):** `0-wallpaper_6_4k_3840x2160.png`, `1-neon-noir-overlook-with-sports-car.png`, `2-neon-waterfront-skyline-at-dusk.png`, `3-neon-rain-city-street.png`, `4-neon-magenta-cosmic-haze.png`, `6-lowpoly-eagle.jpg`, `7-cyber-hacker.jpg`, `Neon Reflections Over the Cyberpunk Skyline-2.png`, `Neon Skyline Over Reflective Terrace-1.png`, `neon-01-geometric.jpg`, `neon-02-pixel-art.jpg`, `neon-03-anime-landscape.jpg`, `neon-04-retro-poster.jpg`, `neon-05-painterly.jpg`, `neon-06-cinematic-scifi.jpg`, `Neon_Cyberpunk_Skyline_4K_3840x2160.png`, `Neon_Skyline_Terrace_4K_3840x2160.png`, `Rainy_Cyberpunk_Walkway_4K_3840x2160.png`, `UNIX_cyberpunk_wallpaper_4K_3840x2160.png`, `wallpaper_02_glass_pavilion_4k_3840x2160.png`, `wallpaper_05_4K_3840x2160.png`, `wallpaper_7_4k_3840x2160.png`, `wallpaper_10_4k_3840x2160.png`
+**Existing wallpapers (23):** `0-wallpaper_6_4k_3840x2160.png`, `1-neon-noir-overlook-with-sports-car.png`, `2-neon-waterfront-skyline-at-dusk.png`, `3-neon-rain-city-street.png`, `4-neon-magenta-cosmic-haze.png`, `6-lowpoly-eagle.jpg`, `7-cyber-hacker.jpg`, `Neon Reflections Over the Cyberpunk Skyline-2.png`, `Neon Skyline Over Reflective Terrace-1.png`, `Neon_Cyberpunk_Skyline_4K_3840x2160.png`, `Neon_Skyline_Terrace_4K_3840x2160.png`, `Rainy_Cyberpunk_Walkway_4K_3840x2160.png`, `UNIX_cyberpunk_wallpaper_4K_3840x2160.png`, `neon-01-geometric.jpg`, `neon-02-pixel-art.jpg`, `neon-03-anime-landscape.jpg`, `neon-04-retro-poster.jpg`, `neon-05-painterly.jpg`, `neon-06-cinematic-scifi.jpg`, `wallpaper_02_glass_pavilion_4k_3840x2160.png`, `wallpaper_05_4K_3840x2160.png`, `wallpaper_10_4k_3840x2160.png`, `wallpaper_7_4k_3840x2160.png`
 
 ---
 
@@ -725,7 +725,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#b0a0d8` | `#c4b4e8` |
 | Brown | `#d0909c` | — |
 
-**Existing wallpapers (28):** `0-dark-teal-vignette.jpg`, `0-glow.png`, `0-sora-sky.png`, `0-wall.png`, `1-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-icebergs-orca.jpg`, `7-cyber-shield.jpg`, `ai-waves-01.png`, `ai-waves-02.png`, `ai-waves-03.png`, `cinematic-teal-blurred-city-05.png`, `cinematic-teal-concrete-wall-04.png`, `cinematic-teal-diagonal-01.png`, `cinematic-teal-light-bars-03.png`, `cinematic-teal-lobby-wallpaper.png`, `cinematic-teal-particle-wave-08.png`, `cinematic-teal-rainy-street-06.png`, `sora-01-geometric.jpg`, `sora-02-pixel-art.jpg`, `sora-03-anime-landscape.jpg`, `sora-04-retro-poster.jpg`, `sora-05-painterly.jpg`, `sora-06-cinematic-scifi.jpg`, `midnight-blue-gradient.jpeg`, `navy-glow-gradient.jpg`, `teal-grunge-spotlight.jpg`
+**Existing wallpapers (28):** `0-0_1-glow.png`, `0-dark-teal-vignette.jpg`, `0-glow.png`, `0-sora-sky.png`, `0-wall.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-icebergs-orca.jpg`, `7-cyber-shield.jpg`, `ai-waves-01.png`, `ai-waves-02.png`, `ai-waves-03.png`, `cinematic-teal-blurred-city-05.png`, `cinematic-teal-concrete-wall-04.png`, `cinematic-teal-diagonal-01.png`, `cinematic-teal-light-bars-03.png`, `cinematic-teal-lobby-wallpaper.png`, `cinematic-teal-particle-wave-08.png`, `cinematic-teal-rainy-street-06.png`, `midnight-blue-gradient.jpeg`, `navy-glow-gradient.jpg`, `sora-01-geometric.jpg`, `sora-02-pixel-art.jpg`, `sora-03-anime-landscape.jpg`, `sora-04-retro-poster.jpg`, `sora-05-painterly.jpg`, `sora-06-cinematic-scifi.jpg`, `teal-grunge-spotlight.jpg`
 
 ---
 
@@ -757,7 +757,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#7aa2f7` | `#8eb0f8` |
 | Magenta | `#bb9af7` | `#c5a9f8` |
 
-**Existing wallpapers (14):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-neon-rain.jpg`, `6-lowpoly-pagoda-moon.jpg`, `7-cyber-cyber-skyline.jpg`, `tokyo-night-01-geometric.jpg`, `tokyo-night-02-pixel-art.jpg`, `tokyo-night-03-anime-landscape.jpg`, `tokyo-night-04-retro-poster.jpg`, `tokyo-night-05-painterly.jpg`, `tokyo-night-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_tokyo-night-02-pixel-art.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-neon-rain.jpg`, `6-lowpoly-pagoda-moon.jpg`, `7-cyber-cyber-skyline.jpg`, `tokyo-night-01-geometric.jpg`, `tokyo-night-03-anime-landscape.jpg`, `tokyo-night-04-retro-poster.jpg`, `tokyo-night-05-painterly.jpg`, `tokyo-night-06-cinematic-scifi.jpg`
 
 ---
 
@@ -790,7 +790,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#ea76cb` | — |
 | Brown | `#dd7878` | — |
 
-**Existing wallpapers (9):** `0-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-hill-village.jpg`, `7-cyber-robot.jpg`, `catppuccin-latte-01-geometric.jpg`, `catppuccin-latte-02-pixel-art.jpg`, `catppuccin-latte-03-anime-landscape.jpg`, `catppuccin-latte-04-retro-poster.jpg`
+**Existing wallpapers (9):** `0-0_catppuccin-latte-03-anime-landscape.jpg`, `0-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-hill-village.jpg`, `7-cyber-robot.jpg`, `catppuccin-latte-01-geometric.jpg`, `catppuccin-latte-02-pixel-art.jpg`, `catppuccin-latte-04-retro-poster.jpg`
 
 ---
 
@@ -822,7 +822,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#3a94c5` | `#317ea7` |
 | Magenta | `#df69ba` | `#be599e` |
 
-**Existing wallpapers (8):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-forest-meadow.jpg`, `6-lowpoly-canoe-lake.jpg`, `7-cyber-circuit-city.jpg`
+**Existing wallpapers (8):** `0-0_5-forest-meadow.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `6-lowpoly-canoe-lake.jpg`, `7-cyber-circuit-city.jpg`
 
 ---
 
@@ -854,7 +854,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#205ea6` | `#1b508d` |
 | Magenta | `#a02f6f` | `#88285e` |
 
-**Existing wallpapers (8):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-ink-hills.jpg`, `6-lowpoly-lone-tree.jpg`, `7-cyber-keyboard-landscape.jpg`
+**Existing wallpapers (8):** `0-0_1-glow.png`, `0-plain.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-ink-hills.jpg`, `6-lowpoly-lone-tree.jpg`, `7-cyber-keyboard-landscape.jpg`
 
 ---
 
@@ -886,7 +886,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#0969da` | `#0859b9` |
 | Magenta | `#8250df` | `#6f44be` |
 
-**Existing wallpapers (8):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-white-peaks.jpg`, `6-lowpoly-swallows.jpg`, `7-cyber-chip.jpg`
+**Existing wallpapers (8):** `0-0_5-white-peaks.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `6-lowpoly-swallows.jpg`, `7-cyber-chip.jpg`
 
 ---
 
@@ -918,7 +918,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#076678` | `#065766` |
 | Magenta | `#8f3f71` | `#7a3660` |
 
-**Existing wallpapers (8):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-golden-fields.jpg`, `6-lowpoly-autumn-windmill.jpg`, `7-cyber-retro-computer.jpg`
+**Existing wallpapers (8):** `0-0_5-golden-fields.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `6-lowpoly-autumn-windmill.jpg`, `7-cyber-retro-computer.jpg`
 
 ---
 
@@ -950,7 +950,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#4d699b` | `#415984` |
 | Magenta | `#b35b79` | `#984d67` |
 
-**Existing wallpapers (8):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-lotus-pond.jpg`, `6-lowpoly-heron-lotus.jpg`, `7-cyber-fiber-river.jpg`
+**Existing wallpapers (8):** `0-0_1-glow.png`, `0-plain.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-lotus-pond.jpg`, `6-lowpoly-heron-lotus.jpg`, `7-cyber-fiber-river.jpg`
 
 ---
 
@@ -982,7 +982,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#4078f2` | `#3666ce` |
 | Magenta | `#a626a4` | `#8d208b` |
 
-**Existing wallpapers (8):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-paper-waves.jpg`, `6-lowpoly-cliffs-sailboat.jpg`, `7-cyber-node-network.jpg`
+**Existing wallpapers (8):** `0-0_3-drift.png`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `4-sweep.png`, `5-paper-waves.jpg`, `6-lowpoly-cliffs-sailboat.jpg`, `7-cyber-node-network.jpg`
 
 ---
 
@@ -1015,7 +1015,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#907aa9` | — |
 | Brown | `#9a6a54` | — |
 
-**Existing wallpapers (5):** `0-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-dawn-pines.jpg`, `7-cyber-network-globe.jpg`
+**Existing wallpapers (5):** `0-0_6-lowpoly-dawn-pines.jpg`, `0-glow.png`, `1-horizon.png`, `2-drift.png`, `7-cyber-network-globe.jpg`
 
 ---
 
@@ -1048,7 +1048,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#907aa9` | `#a58bc4` |
 | Brown | `#9a6a54` | — |
 
-**Existing wallpapers (12):** `0-lavender.jpg`, `1-dawn.jpg`, `2-lilac.jpg`, `3-lavender-glow.jpg`, `4-dawn-glow.jpg`, `5-horizon.jpg`, `6-dawn-to-dusk.jpg`, `6-lowpoly-peak-above-clouds.jpg`, `7-cyber-satellite.jpg`, `7-iris-fade.jpg`, `8-petal.jpg`, `9-drift.jpg`
+**Existing wallpapers (12):** `0-0_0-lavender.jpg`, `1-dawn.jpg`, `2-lilac.jpg`, `3-lavender-glow.jpg`, `4-dawn-glow.jpg`, `5-horizon.jpg`, `6-dawn-to-dusk.jpg`, `6-lowpoly-peak-above-clouds.jpg`, `7-cyber-satellite.jpg`, `7-iris-fade.jpg`, `8-petal.jpg`, `9-drift.jpg`
 
 ---
 
@@ -1080,7 +1080,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#268bd2` | `#2076b3` |
 | Magenta | `#d33682` | `#b32e6f` |
 
-**Existing wallpapers (8):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-morning-dunes.jpg`, `6-lowpoly-camel-dunes.jpg`, `7-cyber-satellite-dishes.jpg`
+**Existing wallpapers (8):** `0-0_5-morning-dunes.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `6-lowpoly-camel-dunes.jpg`, `7-cyber-satellite-dishes.jpg`
 
 ---
 
@@ -1112,7 +1112,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#2e7de9` | `#276ac6` |
 | Magenta | `#9854f1` | `#8147cd` |
 
-**Existing wallpapers (8):** `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-rooftop-morning.jpg`, `6-lowpoly-torii-lake.jpg`, `7-cyber-cyber-skyline.jpg`
+**Existing wallpapers (8):** `0-0_5-rooftop-morning.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `6-lowpoly-torii-lake.jpg`, `7-cyber-cyber-skyline.jpg`
 
 ---
 
