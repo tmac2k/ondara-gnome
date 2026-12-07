@@ -16,18 +16,18 @@ at /home/tmac2k/Code/ondara-themes; `process.py` writes there, and tmac2k is `ne
 
 ## Status (paused 2026-12-03, ChatGPT image limit reached)
 
-**Done (21/33), released in ondara-themes 0.3.0:** ayu-mirage, catppuccin, dark, dracula, everforest,
-github-dark, sora, gruvbox, hackerman, kanagawa, palenight, monokai-pro, night-owl,
-night-shift, nightfox, nord, one-dark, solaris-dark, solarized-dark, tmac2k, tokyo-night.
+**Done (21/33), released in ondara-themes 0.3.0:** ayu-mirage, lavender-dusk, dark, dracula, mossbank,
+github-dark, sora, ember, mainframe, ukiyo, palenight, monokai-pro, night-owl,
+night-shift, nightfox, fjord, one-dark, solaris-dark, solarized-dark, tmac2k, shibuya.
 
-**Partial:** catppuccin-latte has 01–04. Resume it in its chat to make 05–06:
+**Partial:** lavender-dawn has 01–04. Resume it in its chat to make 05–06:
 https://chatgpt.com/c/6b11ca66-46ec-83e9-b312-a14a2c9591af
-(use `__run('catppuccin-latte', null, '', <its subjects from subjects.json>)`).
+(use `__run('lavender-dawn', null, '', <its subjects from subjects.json>)`).
 
-**To do (11), in this order:** everforest-light, flexoki-light, github-light, gruvbox-light,
-kanagawa-lotus, one-light, rose-pine, solaris-light, solarized-light, tokyo-night-day, white.
+**To do (11), in this order:** mossbank-light, parchment, github-light, ember-light,
+ukiyo-day, one-light, petal, solaris-light, solarized-light, shibuya-day, chalk.
 
-**Optional redos:** catppuccin (copies Ayu Mirage's subjects) and palenight (repeats the
+**Optional redos:** lavender-dusk (copies Ayu Mirage's subjects) and palenight (repeats the
 modernist-house, rover and Japanese-house motifs). Both were made before subjects were assigned.
 
 **Subjects:** since monokai-pro, every wallpaper gets an assigned subject from `subjects.json`,
@@ -60,7 +60,7 @@ subjects within one theme (e.g. two night-time shopfronts).
 4. For each theme:
    - New theme: navigate to `https://chatgpt.com/`. Run the javascript_tool with the contents of
      `driver.js` plus `__run('<id>', <palettes.json[id] as a JS string>, localStorage.ondara_avoid, <subjects.json[id]>);`.
-   - Resume (e.g. hackerman): navigate to the theme's chat URL. Run `driver.js` plus
+   - Resume (e.g. mainframe): navigate to the theme's chat URL. Run `driver.js` plus
      `__run('<id>', null, '');`. It collects the images already in the chat and continues.
    - Run `tools/wallpaper-gen/wait.sh <id>` in the background.
    - On notification, run `finish.sh <id>`:

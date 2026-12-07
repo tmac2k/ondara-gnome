@@ -38,7 +38,7 @@ export function listBackgrounds(themeId: string): string[] {
 }
 
 /**
- * "2-misty-lake.jpg" -> "Misty Lake"; "nord/nord-03-anime-landscape.jpg" -> "Anime Landscape".
+ * "2-misty-lake.jpg" -> "Misty Lake"; "fjord/fjord-03-anime-landscape.jpg" -> "Anime Landscape".
  * The wallpaper a theme starts on carries a 0-0_ prefix (ondara-themes sorts it first that way),
  * which is dropped: "0-0_5-dusk-wave.jpg" -> "Dusk Wave".
  */

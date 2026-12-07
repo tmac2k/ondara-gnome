@@ -36,8 +36,42 @@ export interface MenuColors {
 
 export const DEFAULT_THEME = 'neon';
 
-/** Theme ids that were renamed: old id -> new id. A saved setting with an old id moves to the new one. */
-export const RENAMED_THEMES: Readonly<Record<string, string>> = {'mr-robot': 'night-shift', 'solaris': 'solaris-dark', 'glacier': 'sora', 'tmac2k': 'neon'};
+/**
+ * Theme ids that were renamed: old id -> new id. A saved setting with an old id moves to the new one.
+ * ondara-themes 0.7.0 gave the themes named after a palette (nord, tokyo-night, ...) Ondara names.
+ * Keep in step with the pairs in lib/components/apps.sh copy_wallpapers.
+ */
+export const RENAMED_THEMES: Readonly<Record<string, string>> = {
+    'mr-robot': 'night-shift', 'solaris': 'solaris-dark', 'glacier': 'sora', 'tmac2k': 'neon',
+    'catppuccin': 'lavender-dusk',
+    'catppuccin-latte': 'lavender-dawn',
+    'everforest': 'mossbank',
+    'everforest-light': 'mossbank-light',
+    'flexoki-light': 'parchment',
+    'gruvbox': 'ember',
+    'gruvbox-light': 'ember-light',
+    'hackerman': 'mainframe',
+    'kanagawa': 'ukiyo',
+    'kanagawa-lotus': 'ukiyo-day',
+    'nord': 'fjord',
+    'rose-pine': 'petal',
+    'tokyo-night': 'shibuya',
+    'tokyo-night-day': 'shibuya-day',
+    'white': 'chalk',
+};
+
+/**
+ * A wallpaper's file name once its theme is renamed from `from` to `to`: one named for
+ * its theme (nord-01-geometric.jpg, or 0-0_nord-06-cinematic-scifi.jpg as the starting
+ * one) was renamed with it (fjord-01-geometric.jpg). Any other name stays.
+ */
+export function renamedWallpaper(file: string, from: string, to: string): string {
+    const m = file.match(/^(0-0_)?(.*)$/)!;
+    const rest = m[2];
+    if (rest.startsWith(`${from}-`) && /^\d\d-/.test(rest.slice(from.length + 1)))
+        return `${m[1] ?? ''}${to}-${rest.slice(from.length + 1)}`;
+    return file;
+}
 
 // ---------------------------------------------------------------- color math
 

@@ -46,7 +46,7 @@ it('switches app palettes without replacing personal settings or duplicating sta
     writeFileSync(settings, '{\n' + personal + '\n}');
     const bashrc = join(root, '.bashrc');
     writeFileSync(bashrc, 'export STARSHIP_CONFIG=elsewhere.toml\n');
-    for (const id of ['neon', 'catppuccin-latte', 'catppuccin-latte']) {
+    for (const id of ['neon', 'lavender-dawn', 'lavender-dawn']) {
         execFileSync(python, [join(bundle, 'apply.py'), id], {
             stdio: 'inherit',
             env: {HOME: root, PATH: bin, XDG_CONFIG_HOME: config, XDG_RUNTIME_DIR: root, TMPDIR: root},
@@ -400,8 +400,8 @@ elif verb == 'read' and os.path.exists(stored):
     writeFileSync(htop, 'color_scheme=6\n');
     writeFileSync(code, '{\n    "workbench.colorTheme": "Solarized Dark",\n    "editor.fontSize": 12\n}\n');
     execFileSync(python, [join(bundle, 'apply.py'), 'neon'], {stdio: 'inherit', env});
-    execFileSync(python, [join(bundle, 'apply.py'), 'catppuccin-latte'], {stdio: 'inherit', env});
-    expect(readFileSync(code, 'utf8')).toContain('"workbench.colorTheme": "Ondara Catppuccin Latte"');
+    execFileSync(python, [join(bundle, 'apply.py'), 'lavender-dawn'], {stdio: 'inherit', env});
+    expect(readFileSync(code, 'utf8')).toContain('"workbench.colorTheme": "Ondara Lavender Dawn"');
 
     // The installer's dock setting, recorded through apply.py, and the extension's accent color.
     const position = '/org/gnome/shell/extensions/dash-to-dock/dock-position';

@@ -7,7 +7,7 @@ import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {githubRepoUrl, repoLabel} from '../core/github.js';
-import {DEFAULT_THEME, RENAMED_THEMES, importedPalettes, isImported, nearestGnomeAccent, paletteById, type Palette} from '../core/menu/palette.js';
+import {DEFAULT_THEME, RENAMED_THEMES, importedPalettes, renamedWallpaper, isImported, nearestGnomeAccent, paletteById, type Palette} from '../core/menu/palette.js';
 import {chosenBackground, listBackgrounds, openBackgroundsFolder, setChosenBackground} from './backgrounds.js';
 import {loadImportedThemes, readCatalog} from './imported-themes.js';
 import {applyFolderColors} from './folders.js';
@@ -406,9 +406,8 @@ export class ThemeService {
         let changed = false;
         for (const [from, to] of Object.entries(RENAMED_THEMES)) {
             if (from in map) {
-                // A wallpaper named for its theme (glacier-01-…) was renamed with it.
                 if (!(to in map))
-                    map[to] = from === 'glacier' ? map[from].replace(/^glacier-/, 'sora-') : map[from];
+                    map[to] = renamedWallpaper(map[from], from, to);
                 delete map[from];
                 changed = true;
             }

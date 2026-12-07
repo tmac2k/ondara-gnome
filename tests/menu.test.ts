@@ -3,7 +3,7 @@ import {describe, expect, it} from 'vitest';
 import {formatAccel, formatAccels} from '../src/core/menu/keys.js';
 import {Catalog, Categories, MenuModel, ROOT, type MenuItem} from '../src/core/menu/model.js';
 import {
-    allPalettes, fillPalette, menuColors, mix, nearestGnomeAccent, paletteById, parseGradient, RENAMED_THEMES,
+    allPalettes, fillPalette, menuColors, mix, nearestGnomeAccent, paletteById, parseGradient, RENAMED_THEMES, renamedWallpaper,
 } from '../src/core/menu/palette.js';
 import {SearchIndex, Tier, words} from '../src/core/menu/search.js';
 import {boost, emptyUsage, frecency, recordRun, sanitizeUsage} from '../src/core/menu/usage.js';
@@ -199,12 +199,12 @@ describe('catalog and model', () => {
 describe('palettes', () => {
     it('ships the bundled themes', () => {
         expect(allPalettes().map(p => p.id).sort()).toEqual([
-            'ayu-mirage', 'catppuccin', 'catppuccin-latte', 'dark', 'dracula', 'everforest',
-            'everforest-light', 'flexoki-light', 'github-dark', 'github-light', 'gruvbox',
-            'gruvbox-light', 'hackerman', 'kanagawa', 'kanagawa-lotus', 'monokai-pro', 'neon', 'night-owl',
-            'night-shift', 'nightfox', 'nord', 'one-dark', 'one-light', 'palenight', 'rose-pine',
+            'ayu-mirage', 'chalk', 'dark', 'dracula', 'ember', 'ember-light', 'fjord',
+            'github-dark', 'github-light', 'lavender-dawn', 'lavender-dusk', 'mainframe', 'monokai-pro',
+            'mossbank', 'mossbank-light', 'neon', 'night-owl', 'night-shift', 'nightfox', 'one-dark',
+            'one-light', 'palenight', 'parchment', 'petal', 'shibuya', 'shibuya-day',
             'solaris-dark', 'solaris-light', 'solarized-dark', 'solarized-light', 'sora',
-            'tokyo-night', 'tokyo-night-day', 'white',
+            'ukiyo', 'ukiyo-day',
         ]);
     });
 
@@ -213,6 +213,15 @@ describe('palettes', () => {
             expect(paletteById(from)).toBeNull();
             expect(paletteById(to)).not.toBeNull();
         }
+    });
+
+    it('renames a wallpaper named for its theme along with the theme', () => {
+        expect(renamedWallpaper('nord-01-geometric.jpg', 'nord', 'fjord')).toBe('fjord-01-geometric.jpg');
+        expect(renamedWallpaper('0-0_nord-06-cinematic-scifi.jpg', 'nord', 'fjord')).toBe('0-0_fjord-06-cinematic-scifi.jpg');
+        expect(renamedWallpaper('glacier-02-pixel-art.jpg', 'glacier', 'sora')).toBe('sora-02-pixel-art.jpg');
+        expect(renamedWallpaper('catppuccin-latte-01-geometric.jpg', 'catppuccin', 'lavender-dusk')).toBe('catppuccin-latte-01-geometric.jpg');
+        expect(renamedWallpaper('0-0_6-lowpoly-dawn-pines.jpg', 'rose-pine', 'petal')).toBe('0-0_6-lowpoly-dawn-pines.jpg');
+        expect(renamedWallpaper('my-nord.png', 'nord', 'fjord')).toBe('my-nord.png');
     });
 
     it('fills missing colors like palette.awk', () => {
@@ -225,7 +234,7 @@ describe('palettes', () => {
 
     it('makes ANSI black readable text on light themes', () => {
         // htop's Light Terminal scheme draws its process list in ANSI black.
-        for (const id of ['rose-pine', 'solaris-light', 'catppuccin-latte', 'white', 'github-light', 'solarized-light', 'flexoki-light']) {
+        for (const id of ['petal', 'solaris-light', 'lavender-dawn', 'chalk', 'github-light', 'solarized-light', 'parchment']) {
             const c = paletteById(id)!.colors;
             expect(c.color0, id).toBe(c.foreground);
         }

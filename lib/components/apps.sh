@@ -321,18 +321,27 @@ ghostty_setup() {
 # src/core/menu/palette.ts), so images the user added there come along.
 BG_DEST="${XDG_DATA_HOME:-$HOME/.local/share}/ondara/backgrounds"
 copy_wallpapers() {
-    local src rel old new added=0 pair
+    local src rel old new added=0 pair pfx
     [ -d themes/themes ] || return 0
-    for pair in mr-robot:night-shift solaris:solaris-dark glacier:sora tmac2k:neon; do
-        if [ -d "$BG_DEST/${pair%%:*}" ] && [ ! -e "$BG_DEST/${pair#*:}" ]; then
-            mv "$BG_DEST/${pair%%:*}" "$BG_DEST/${pair#*:}" || return 1
+    for pair in \
+        mr-robot:night-shift solaris:solaris-dark glacier:sora tmac2k:neon \
+        catppuccin:lavender-dusk catppuccin-latte:lavender-dawn everforest:mossbank \
+        everforest-light:mossbank-light flexoki-light:parchment gruvbox:ember \
+        gruvbox-light:ember-light hackerman:mainframe kanagawa:ukiyo kanagawa-lotus:ukiyo-day \
+        nord:fjord rose-pine:petal tokyo-night:shibuya tokyo-night-day:shibuya-day white:chalk; do
+        old=${pair%%:*} new=${pair#*:}
+        if [ -d "$BG_DEST/$old" ] && [ ! -e "$BG_DEST/$new" ]; then
+            mv "$BG_DEST/$old" "$BG_DEST/$new" || return 1
         fi
-    done
-    # Sora was Glacier: its numbered wallpapers take the new name too.
-    for src in "$BG_DEST"/sora/glacier-0*; do
-        [ -f "$src" ] || continue
-        rel=${src##*/}
-        [ -e "$BG_DEST/sora/sora-${rel#glacier-}" ] || mv "$src" "$BG_DEST/sora/sora-${rel#glacier-}" || return 1
+        # Wallpapers named for the theme (nord-01-geometric.jpg, and
+        # 0-0_nord-06-... as the starting one) take the new name too.
+        for pfx in "" 0-0_; do
+            for src in "$BG_DEST/$new/$pfx$old"-[0-9][0-9]-*; do
+                [ -f "$src" ] || continue
+                rel=${src##*/$pfx$old-}
+                [ -e "$BG_DEST/$new/$pfx$new-$rel" ] || mv "$src" "$BG_DEST/$new/$pfx$new-$rel" || return 1
+            done
+        done
     done
     # The wallpaper each theme starts on is named 0-0_<name> (ondara-themes
     # 0.5.0), so it sorts first everywhere. The copy installed under its old

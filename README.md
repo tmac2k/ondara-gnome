@@ -65,24 +65,24 @@ most. A few of them:
 
 <table>
   <tr>
-    <td width="33%" align="center"><img src="docs/images/theme-tokyo-night.jpg" alt="The Tokyo Night theme with the Super menu open"><br>Tokyo Night</td>
-    <td width="33%" align="center"><img src="docs/images/theme-catppuccin-latte.jpg" alt="The Catppuccin Latte theme with the Super menu open"><br>Catppuccin Latte</td>
+    <td width="33%" align="center"><img src="docs/images/theme-shibuya.jpg" alt="The Shibuya theme with the Super menu open"><br>Shibuya</td>
+    <td width="33%" align="center"><img src="docs/images/theme-lavender-dawn.jpg" alt="The Lavender Dawn theme with the Super menu open"><br>Lavender Dawn</td>
     <td width="33%" align="center"><img src="docs/images/theme-dracula.jpg" alt="The Dracula theme with the Super menu open"><br>Dracula</td>
   </tr>
   <tr>
-    <td width="33%" align="center"><img src="docs/images/theme-gruvbox.jpg" alt="The Gruvbox theme with the Super menu open"><br>Gruvbox</td>
-    <td width="33%" align="center"><img src="docs/images/theme-kanagawa.jpg" alt="The Kanagawa theme with the Super menu open"><br>Kanagawa</td>
-    <td width="33%" align="center"><img src="docs/images/theme-everforest-light.jpg" alt="The Everforest Light theme with the Super menu open"><br>Everforest Light</td>
+    <td width="33%" align="center"><img src="docs/images/theme-ember.jpg" alt="The Ember theme with the Super menu open"><br>Ember</td>
+    <td width="33%" align="center"><img src="docs/images/theme-ukiyo.jpg" alt="The Ukiyo theme with the Super menu open"><br>Ukiyo</td>
+    <td width="33%" align="center"><img src="docs/images/theme-mossbank-light.jpg" alt="The Mossbank Light theme with the Super menu open"><br>Mossbank Light</td>
   </tr>
   <tr>
     <td width="33%" align="center"><img src="docs/images/theme-nightfox.jpg" alt="The Nightfox theme with the Super menu open"><br>Nightfox</td>
-    <td width="33%" align="center"><img src="docs/images/theme-rose-pine.jpg" alt="The Rosé Pine theme with the Super menu open"><br>Rosé Pine</td>
-    <td width="33%" align="center"><img src="docs/images/theme-nord.jpg" alt="The Nord theme with the Super menu open"><br>Nord</td>
+    <td width="33%" align="center"><img src="docs/images/theme-petal.jpg" alt="The Petal theme with the Super menu open"><br>Petal</td>
+    <td width="33%" align="center"><img src="docs/images/theme-fjord.jpg" alt="The Fjord theme with the Super menu open"><br>Fjord</td>
   </tr>
   <tr>
     <td width="33%" align="center"><img src="docs/images/theme-solarized-dark.jpg" alt="The Solarized Dark theme with the Super menu open"><br>Solarized Dark</td>
     <td width="33%" align="center"><img src="docs/images/theme-monokai-pro.jpg" alt="The Monokai Pro theme with the Super menu open"><br>Monokai Pro</td>
-    <td width="33%" align="center"><img src="docs/images/theme-hackerman.jpg" alt="The Hackerman theme with the Super menu open"><br>Hackerman</td>
+    <td width="33%" align="center"><img src="docs/images/theme-mainframe.jpg" alt="The Mainframe theme with the Super menu open"><br>Mainframe</td>
   </tr>
   <tr>
     <td width="33%" align="center"><img src="docs/images/theme-night-shift.jpg" alt="The Night Shift theme with the Super menu open"><br>Night Shift</td>
@@ -90,6 +90,13 @@ most. A few of them:
     <td width="33%" align="center"><img src="docs/images/theme-github-dark.jpg" alt="The GitHub Dark theme with the Super menu open"><br>GitHub Dark</td>
   </tr>
 </table>
+
+Several are built on well-known palettes and go by names of their own:
+Shibuya is Ondara's take on Tokyo Night, Fjord on Nord, Ember on Gruvbox,
+Lavender Dusk and Lavender Dawn on Catppuccin, and so on (the full list is in
+[ondara-themes](https://github.com/tmac2k/ondara-themes#themes)). If you used
+one under its old name, Ondara switches you to the new one and keeps your
+wallpapers.
 
 The themes come from [ondara-themes](https://github.com/tmac2k/ondara-themes),
 shared with Ondara for macOS. More on how theming works under
@@ -208,7 +215,7 @@ in `~/.local/share/ondara/themes/<id>/theme.json` and the wallpapers in
 ### Ondara themes in Omarchy
 
 It works the other way too: every Ondara theme can be installed into
-Omarchy, each named `ondara-<id>` (Ondara Tokyo Night) so none clashes with
+Omarchy, each named `ondara-<id>` (Ondara Shibuya) so none clashes with
 Omarchy's own. On the Omarchy machine:
 
 ```sh
@@ -218,7 +225,7 @@ python3 tools/export-omarchy.py ~/.config/omarchy/themes
 ```
 
 Then pick one in Omarchy's theme menu (**Super + Ctrl + Shift + Space**), or
-run `omarchy-theme-set ondara-tokyo-night`. Updating and removing them is in
+run `omarchy-theme-set ondara-shibuya`. Updating and removing them is in
 [ondara-themes' README](https://github.com/tmac2k/ondara-themes#omarchy).
 
 **Appearance › Uninstall Themes** removes one imported theme, or all of them
@@ -441,7 +448,7 @@ change your real session. To follow the logs, run `journalctl -f -o cat /usr/bin
 ### Screenshots
 
 ```sh
-npm run screenshots -- --themes dracula,catppuccin-latte
+npm run screenshots -- --themes dracula,lavender-dawn
 ```
 
 This builds the extension, runs a headless GNOME Shell (nothing appears on

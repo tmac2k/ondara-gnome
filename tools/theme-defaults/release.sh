@@ -28,7 +28,7 @@ tg() { git -C "$themes" "$@"; }
 
 theme_name() { sed -n 's/^name *= *"\(.*\)"/\1/p' "$themes/themes/$1/colors.toml"; }
 
-# "Nord", "Nord and Dracula", "Nord, Dracula and Kanagawa", or "five themes".
+# "Fjord", "Fjord and Dracula", "Fjord, Dracula and Ukiyo", or "five themes".
 join_names() {
     local n=$# words=(zero one two three four five six seven eight nine ten)
     if (( n > 4 )); then
@@ -137,7 +137,7 @@ cmd_publish() {
         node "$root/scripts/gen-themes.mjs"
     fi
 
-    # "Start Nord on a different wallpaper, and release 0.4.1" -> "Take ondara-themes 0.4.1: start Nord on ..."
+    # "Start Fjord on a different wallpaper, and release 0.7.1" -> "Take ondara-themes 0.7.1: start Fjord on ..."
     local what="${subject%, and release $version}"
     git commit -q -m "Take ondara-themes $version: ${what,}" -- themes themes.lock
     git log -1 --stat --format='%h %s' | sed 's/^/  /'

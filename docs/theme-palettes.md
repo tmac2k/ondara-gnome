@@ -6,7 +6,7 @@ All 33 themes bundled with Ondara, with the exact colors each one uses, for desi
 
 - **Resolution:** 3840 × 2160 (4K, 16:9). Deliver as PNG (flat/gradient art) or high-quality JPG (illustrations/photo-like art).
 - **Naming:** `<n>-<short-description>.<ext>`, e.g. `5-misty-pines.jpg`. The number orders them in the wallpaper picker. The one a theme starts on is renamed `0-0_<name>` (e.g. `0-0_5-misty-pines.jpg`) so it sorts first everywhere, Omarchy included.
-- **Delivery:** one folder per theme, named with the theme's **id** below (e.g. `tokyo-night/`); wallpapers live in ondara-themes at `themes/<id>/backgrounds/`.
+- **Delivery:** one folder per theme, named with the theme's **id** below (e.g. `shibuya/`); wallpapers live in ondara-themes at `themes/<id>/backgrounds/`.
 - **Readability:** windows, the top bar and the menu sit over the wallpaper. Keep the overall image close to the theme's **Background** tones and avoid busy, high-contrast detail behind the center of the screen.
 - **Light themes** need light wallpapers; **dark themes** need dark ones.
 
@@ -45,38 +45,38 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Theme | id | Mode | Background | Foreground | Accent | Window border |
 |---|---|---|---|---|---|---|
 | [Ayu Mirage](#ayu-mirage) | `ayu-mirage` | dark | `#1f2430` | `#cccac2` | `#ffcc66` | `#ffcc66` → `#73d0ff` |
-| [Catppuccin](#catppuccin) | `catppuccin` | dark | `#1e1e2e` | `#cdd6f4` | `#89b4fa` | `#cba6f7` → `#89b4fa` |
+| [Lavender Dusk](#lavender-dusk) | `lavender-dusk` | dark | `#1e1e2e` | `#cdd6f4` | `#89b4fa` | `#cba6f7` → `#89b4fa` |
 | [Dark](#dark) | `dark` | dark | `#1e1e1e` | `#dcdcdc` | `#d4706a` | `#8c8c8c` → `#555555` |
 | [Dracula](#dracula) | `dracula` | dark | `#282a36` | `#f8f8f2` | `#bd93f9` | `#bd93f9` → `#ff79c6` |
-| [Everforest](#everforest) | `everforest` | dark | `#2c353a` | `#d3c6aa` | `#7fbbb3` | `#7fbbb3` → `#a7c080` |
+| [Mossbank](#mossbank) | `mossbank` | dark | `#2c353a` | `#d3c6aa` | `#7fbbb3` | `#7fbbb3` → `#a7c080` |
 | [GitHub Dark](#github-dark) | `github-dark` | dark | `#0d1117` | `#e6edf3` | `#58a6ff` | `#58a6ff` → `#bc8cff` |
-| [Gruvbox](#gruvbox) | `gruvbox` | dark | `#282828` | `#ebdbb2` | `#d79921` | `#fabd2f` → `#fe8019` |
-| [Hackerman](#hackerman) | `hackerman` | dark | `#0b0c16` | `#ddf7ff` | `#82fb9c` | `#26a269` → `#2ec27e` |
-| [Kanagawa](#kanagawa) | `kanagawa` | dark | `#1f1f28` | `#dcd7ba` | `#7e9cd8` | `#7e9cd8` → `#957fb8` |
+| [Ember](#ember) | `ember` | dark | `#282828` | `#ebdbb2` | `#d79921` | `#fabd2f` → `#fe8019` |
+| [Mainframe](#mainframe) | `mainframe` | dark | `#0b0c16` | `#ddf7ff` | `#82fb9c` | `#26a269` → `#2ec27e` |
+| [Ukiyo](#ukiyo) | `ukiyo` | dark | `#1f1f28` | `#dcd7ba` | `#7e9cd8` | `#7e9cd8` → `#957fb8` |
 | [Material Palenight](#palenight) | `palenight` | dark | `#292d3e` | `#a6accd` | `#c792ea` | `#c792ea` → `#82aaff` |
 | [Monokai Pro](#monokai-pro) | `monokai-pro` | dark | `#2d2a2e` | `#fcfcfa` | `#ffd866` | `#ffd866` → `#ff6188` |
 | [Night Owl](#night-owl) | `night-owl` | dark | `#011627` | `#d6deeb` | `#82aaff` | `#82aaff` → `#c792ea` |
 | [Night Shift](#night-shift) | `night-shift` | dark | `#0f1619` | `#d0d8d7` | `#3a9e9e` | `#4fb8b8` → `#1f5a6a` |
 | [Nightfox](#nightfox) | `nightfox` | dark | `#192330` | `#cdcecf` | `#719cd6` | `#719cd6` → `#63cdcf` |
-| [Nord](#nord) | `nord` | dark | `#2e3440` | `#d8dee9` | `#88c0d0` | `#88c0d0` → `#81a1c1` |
+| [Fjord](#fjord) | `fjord` | dark | `#2e3440` | `#d8dee9` | `#88c0d0` | `#88c0d0` → `#81a1c1` |
 | [One Dark](#one-dark) | `one-dark` | dark | `#282c34` | `#abb2bf` | `#61afef` | `#61afef` → `#c678dd` |
 | [Solaris - Dark](#solaris-dark) | `solaris-dark` | dark | `#1b1226` | `#ddd3e8` | `#b48ee6` | `#b48ee6` → `#6a5acd` |
 | [Solarized Dark](#solarized-dark) | `solarized-dark` | dark | `#002b36` | `#839496` | `#268bd2` | `#268bd2` → `#2aa198` |
 | [Neon](#neon) | `neon` | dark | `#000000` | `#d1d1d1` | `#ba5aff` | `#ba5aff` → `#5ac8ff` |
 | [Sora](#sora) | `sora` | dark | `#0e1018` | `#c8d0e0` | `#80c8e0` | `#80c8e0` → `#b0a0d8` |
-| [Tokyo Night](#tokyo-night) | `tokyo-night` | dark | `#1a1b26` | `#c0caf5` | `#7aa2f7` | `#7aa2f7` → `#bb9af7` |
-| [Catppuccin Latte](#catppuccin-latte) | `catppuccin-latte` | light | `#eff1f5` | `#4c4f69` | `#1e66f5` | `#8839ef` → `#1e66f5` |
-| [Everforest Light](#everforest-light) | `everforest-light` | light | `#fdf6e3` | `#5c6a72` | `#3a94c5` | `#3a94c5` → `#8da101` |
-| [Flexoki Light](#flexoki-light) | `flexoki-light` | light | `#fffcf0` | `#100f0f` | `#205ea6` | `#205ea6` → `#5e409d` |
+| [Shibuya](#shibuya) | `shibuya` | dark | `#1a1b26` | `#c0caf5` | `#7aa2f7` | `#7aa2f7` → `#bb9af7` |
+| [Lavender Dawn](#lavender-dawn) | `lavender-dawn` | light | `#eff1f5` | `#4c4f69` | `#1e66f5` | `#8839ef` → `#1e66f5` |
+| [Mossbank Light](#mossbank-light) | `mossbank-light` | light | `#fdf6e3` | `#5c6a72` | `#3a94c5` | `#3a94c5` → `#8da101` |
+| [Parchment](#parchment) | `parchment` | light | `#fffcf0` | `#100f0f` | `#205ea6` | `#205ea6` → `#5e409d` |
 | [GitHub Light](#github-light) | `github-light` | light | `#ffffff` | `#1f2328` | `#0969da` | `#0969da` → `#8250df` |
-| [Gruvbox Light](#gruvbox-light) | `gruvbox-light` | light | `#fbf1c7` | `#3c3836` | `#b57614` | `#b57614` → `#af3a03` |
-| [Kanagawa Lotus](#kanagawa-lotus) | `kanagawa-lotus` | light | `#f2ecbc` | `#545464` | `#4d699b` | `#4d699b` → `#624c83` |
+| [Ember Light](#ember-light) | `ember-light` | light | `#fbf1c7` | `#3c3836` | `#b57614` | `#b57614` → `#af3a03` |
+| [Ukiyo Day](#ukiyo-day) | `ukiyo-day` | light | `#f2ecbc` | `#545464` | `#4d699b` | `#4d699b` → `#624c83` |
 | [One Light](#one-light) | `one-light` | light | `#fafafa` | `#383a42` | `#4078f2` | `#4078f2` → `#a626a4` |
-| [Rosé Pine](#rose-pine) | `rose-pine` | light | `#faf4ed` | `#575279` | `#d7827e` | `#d7827e` → `#907aa9` |
+| [Petal](#petal) | `petal` | light | `#faf4ed` | `#575279` | `#d7827e` | `#d7827e` → `#907aa9` |
 | [Solaris - Light](#solaris-light) | `solaris-light` | light | `#faf4ed` | `#575279` | `#907aa9` | `#907aa9` → `#c4a7e7` |
 | [Solarized Light](#solarized-light) | `solarized-light` | light | `#fdf6e3` | `#657b83` | `#268bd2` | `#268bd2` → `#2aa198` |
-| [Tokyo Night Day](#tokyo-night-day) | `tokyo-night-day` | light | `#e1e2e7` | `#3760bf` | `#2e7de9` | `#2e7de9` → `#9854f1` |
-| [White](#white) | `white` | light | `#f2f2ef` | `#222222` | `#c8401a` | `#c8401a` → `#a3a9ad` |
+| [Shibuya Day](#shibuya-day) | `shibuya-day` | light | `#e1e2e7` | `#3760bf` | `#2e7de9` | `#2e7de9` → `#9854f1` |
+| [Chalk](#chalk) | `chalk` | light | `#f2f2ef` | `#222222` | `#c8401a` | `#c8401a` → `#a3a9ad` |
 
 ---
 
@@ -112,11 +112,11 @@ Most themes already have a set in these styles; new work can extend a series or 
 
 ---
 
-<a id="catppuccin"></a>
+<a id="lavender-dusk"></a>
 
-## Catppuccin
+## Lavender Dusk
 
-**id:** `catppuccin` · **mode:** dark
+**id:** `lavender-dusk` · **mode:** dark · **based on:** Catppuccin Mocha
 
 | Role | Hex |
 |---|---|
@@ -141,7 +141,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#f5c2e7` | — |
 | Brown | `#f2cdcd` | — |
 
-**Existing wallpapers (11):** `0-0_catppuccin-03-anime-landscape.jpg`, `0-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-stargazing-cat.jpg`, `7-cyber-robot.jpg`, `catppuccin-01-geometric.jpg`, `catppuccin-02-pixel-art.jpg`, `catppuccin-04-retro-poster.jpg`, `catppuccin-05-painterly.jpg`, `catppuccin-06-cinematic-scifi.jpg`
+**Existing wallpapers (11):** `0-0_lavender-dusk-03-anime-landscape.jpg`, `0-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-stargazing-cat.jpg`, `7-cyber-robot.jpg`, `lavender-dusk-01-geometric.jpg`, `lavender-dusk-02-pixel-art.jpg`, `lavender-dusk-04-retro-poster.jpg`, `lavender-dusk-05-painterly.jpg`, `lavender-dusk-06-cinematic-scifi.jpg`
 
 ---
 
@@ -210,11 +210,11 @@ Most themes already have a set in these styles; new work can extend a series or 
 
 ---
 
-<a id="everforest"></a>
+<a id="mossbank"></a>
 
-## Everforest
+## Mossbank
 
-**id:** `everforest` · **mode:** dark
+**id:** `mossbank` · **mode:** dark · **based on:** Everforest
 
 | Role | Hex |
 |---|---|
@@ -239,7 +239,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#d699b6` | `#e0b3c8` |
 | Brown | `#9c7d52` | — |
 
-**Existing wallpapers (9):** `0-plain.png`, `6-lowpoly-forest-waterfall.jpg`, `7-cyber-circuit-city.jpg`, `everforest-01-geometric.jpg`, `everforest-02-pixel-art.jpg`, `everforest-03-anime-landscape.jpg`, `everforest-04-retro-poster.jpg`, `everforest-05-painterly.jpg`, `everforest-06-cinematic-scifi.jpg`
+**Existing wallpapers (9):** `0-plain.png`, `6-lowpoly-forest-waterfall.jpg`, `7-cyber-circuit-city.jpg`, `mossbank-01-geometric.jpg`, `mossbank-02-pixel-art.jpg`, `mossbank-03-anime-landscape.jpg`, `mossbank-04-retro-poster.jpg`, `mossbank-05-painterly.jpg`, `mossbank-06-cinematic-scifi.jpg`
 
 ---
 
@@ -275,11 +275,11 @@ Most themes already have a set in these styles; new work can extend a series or 
 
 ---
 
-<a id="gruvbox"></a>
+<a id="ember"></a>
 
-## Gruvbox
+## Ember
 
-**id:** `gruvbox` · **mode:** dark
+**id:** `ember` · **mode:** dark · **based on:** Gruvbox
 
 | Role | Hex |
 |---|---|
@@ -304,15 +304,15 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#b16286` | `#d3869b` |
 | Brown | `#a96b2c` | — |
 
-**Existing wallpapers (11):** `0-0_gruvbox-05-painterly.jpg`, `0-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-bear-ridge.jpg`, `7-cyber-mainframe.jpg`, `gruvbox-01-geometric.jpg`, `gruvbox-02-pixel-art.jpg`, `gruvbox-03-anime-landscape.jpg`, `gruvbox-04-retro-poster.jpg`, `gruvbox-06-cinematic-scifi.jpg`
+**Existing wallpapers (11):** `0-0_ember-05-painterly.jpg`, `0-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-bear-ridge.jpg`, `7-cyber-mainframe.jpg`, `ember-01-geometric.jpg`, `ember-02-pixel-art.jpg`, `ember-03-anime-landscape.jpg`, `ember-04-retro-poster.jpg`, `ember-06-cinematic-scifi.jpg`
 
 ---
 
-<a id="hackerman"></a>
+<a id="mainframe"></a>
 
-## Hackerman
+## Mainframe
 
-**id:** `hackerman` · **mode:** dark
+**id:** `mainframe` · **mode:** dark · **based on:** Omarchy's Hackerman
 
 | Role | Hex |
 |---|---|
@@ -337,15 +337,15 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#86a7df` | `#cddbf4` |
 | Brown | `#287b51` | — |
 
-**Existing wallpapers (24):** `0-0_cinematic-teal-lobby-wallpaper.png`, `0-dark-teal-vignette.jpg`, `0-wall.png`, `1-glow.png`, `6-lowpoly-neon-grid-city.jpg`, `7-cyber-hacker.jpg`, `ai-waves-01.png`, `ai-waves-02.png`, `ai-waves-03.png`, `cinematic-teal-blurred-city-05.png`, `cinematic-teal-concrete-wall-04.png`, `cinematic-teal-diagonal-01.png`, `cinematic-teal-light-bars-03.png`, `cinematic-teal-particle-wave-08.png`, `cinematic-teal-rainy-street-06.png`, `hackerman-01-geometric.jpg`, `hackerman-02-pixel-art.jpg`, `hackerman-03-anime-landscape.jpg`, `hackerman-04-retro-poster.jpg`, `hackerman-05-painterly.jpg`, `hackerman-06-cinematic-scifi.jpg`, `midnight-blue-gradient.jpeg`, `navy-glow-gradient.jpg`, `teal-grunge-spotlight.jpg`
+**Existing wallpapers (24):** `0-0_cinematic-teal-lobby-wallpaper.png`, `0-dark-teal-vignette.jpg`, `0-wall.png`, `1-glow.png`, `6-lowpoly-neon-grid-city.jpg`, `7-cyber-hacker.jpg`, `ai-waves-01.png`, `ai-waves-02.png`, `ai-waves-03.png`, `cinematic-teal-blurred-city-05.png`, `cinematic-teal-concrete-wall-04.png`, `cinematic-teal-diagonal-01.png`, `cinematic-teal-light-bars-03.png`, `cinematic-teal-particle-wave-08.png`, `cinematic-teal-rainy-street-06.png`, `mainframe-01-geometric.jpg`, `mainframe-02-pixel-art.jpg`, `mainframe-03-anime-landscape.jpg`, `mainframe-04-retro-poster.jpg`, `mainframe-05-painterly.jpg`, `mainframe-06-cinematic-scifi.jpg`, `midnight-blue-gradient.jpeg`, `navy-glow-gradient.jpg`, `teal-grunge-spotlight.jpg`
 
 ---
 
-<a id="kanagawa"></a>
+<a id="ukiyo"></a>
 
-## Kanagawa
+## Ukiyo
 
-**id:** `kanagawa` · **mode:** dark
+**id:** `ukiyo` · **mode:** dark · **based on:** Kanagawa
 
 | Role | Hex |
 |---|---|
@@ -369,7 +369,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#7e9cd8` | `#91abde` |
 | Magenta | `#957fb8` | `#a592c3` |
 
-**Existing wallpapers (14):** `0-0_5-dusk-wave.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `6-lowpoly-temple-swell.jpg`, `7-cyber-fiber-river.jpg`, `kanagawa-01-geometric.jpg`, `kanagawa-02-pixel-art.jpg`, `kanagawa-03-anime-landscape.jpg`, `kanagawa-04-retro-poster.jpg`, `kanagawa-05-painterly.jpg`, `kanagawa-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_5-dusk-wave.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `6-lowpoly-temple-swell.jpg`, `7-cyber-fiber-river.jpg`, `ukiyo-01-geometric.jpg`, `ukiyo-02-pixel-art.jpg`, `ukiyo-03-anime-landscape.jpg`, `ukiyo-04-retro-poster.jpg`, `ukiyo-05-painterly.jpg`, `ukiyo-06-cinematic-scifi.jpg`
 
 ---
 
@@ -534,11 +534,11 @@ Most themes already have a set in these styles; new work can extend a series or 
 
 ---
 
-<a id="nord"></a>
+<a id="fjord"></a>
 
-## Nord
+## Fjord
 
-**id:** `nord` · **mode:** dark
+**id:** `fjord` · **mode:** dark · **based on:** Nord
 
 | Role | Hex |
 |---|---|
@@ -562,7 +562,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#81a1c1` | `#94afca` |
 | Magenta | `#b48ead` | `#bf9fb9` |
 
-**Existing wallpapers (14):** `0-0_nord-06-cinematic-scifi.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-arctic-fjord.jpg`, `6-lowpoly-wolf-aurora.jpg`, `7-cyber-satellite.jpg`, `nord-01-geometric.jpg`, `nord-02-pixel-art.jpg`, `nord-03-anime-landscape.jpg`, `nord-04-retro-poster.jpg`, `nord-05-painterly.jpg`
+**Existing wallpapers (14):** `0-0_fjord-06-cinematic-scifi.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-arctic-fjord.jpg`, `6-lowpoly-wolf-aurora.jpg`, `7-cyber-satellite.jpg`, `fjord-01-geometric.jpg`, `fjord-02-pixel-art.jpg`, `fjord-03-anime-landscape.jpg`, `fjord-04-retro-poster.jpg`, `fjord-05-painterly.jpg`
 
 ---
 
@@ -729,11 +729,11 @@ Most themes already have a set in these styles; new work can extend a series or 
 
 ---
 
-<a id="tokyo-night"></a>
+<a id="shibuya"></a>
 
-## Tokyo Night
+## Shibuya
 
-**id:** `tokyo-night` · **mode:** dark
+**id:** `shibuya` · **mode:** dark · **based on:** Tokyo Night
 
 | Role | Hex |
 |---|---|
@@ -757,15 +757,15 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Blue | `#7aa2f7` | `#8eb0f8` |
 | Magenta | `#bb9af7` | `#c5a9f8` |
 
-**Existing wallpapers (14):** `0-0_tokyo-night-02-pixel-art.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-neon-rain.jpg`, `6-lowpoly-pagoda-moon.jpg`, `7-cyber-cyber-skyline.jpg`, `tokyo-night-01-geometric.jpg`, `tokyo-night-03-anime-landscape.jpg`, `tokyo-night-04-retro-poster.jpg`, `tokyo-night-05-painterly.jpg`, `tokyo-night-06-cinematic-scifi.jpg`
+**Existing wallpapers (14):** `0-0_shibuya-02-pixel-art.jpg`, `0-plain.png`, `1-glow.png`, `2-horizon.png`, `3-drift.png`, `4-sweep.png`, `5-neon-rain.jpg`, `6-lowpoly-pagoda-moon.jpg`, `7-cyber-cyber-skyline.jpg`, `shibuya-01-geometric.jpg`, `shibuya-03-anime-landscape.jpg`, `shibuya-04-retro-poster.jpg`, `shibuya-05-painterly.jpg`, `shibuya-06-cinematic-scifi.jpg`
 
 ---
 
-<a id="catppuccin-latte"></a>
+<a id="lavender-dawn"></a>
 
-## Catppuccin Latte
+## Lavender Dawn
 
-**id:** `catppuccin-latte` · **mode:** light
+**id:** `lavender-dawn` · **mode:** light · **based on:** Catppuccin Latte
 
 | Role | Hex |
 |---|---|
@@ -790,15 +790,15 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Magenta | `#ea76cb` | — |
 | Brown | `#dd7878` | — |
 
-**Existing wallpapers (9):** `0-0_catppuccin-latte-03-anime-landscape.jpg`, `0-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-hill-village.jpg`, `7-cyber-robot.jpg`, `catppuccin-latte-01-geometric.jpg`, `catppuccin-latte-02-pixel-art.jpg`, `catppuccin-latte-04-retro-poster.jpg`
+**Existing wallpapers (9):** `0-0_lavender-dawn-03-anime-landscape.jpg`, `0-glow.png`, `1-horizon.png`, `2-drift.png`, `6-lowpoly-hill-village.jpg`, `7-cyber-robot.jpg`, `lavender-dawn-01-geometric.jpg`, `lavender-dawn-02-pixel-art.jpg`, `lavender-dawn-04-retro-poster.jpg`
 
 ---
 
-<a id="everforest-light"></a>
+<a id="mossbank-light"></a>
 
-## Everforest Light
+## Mossbank Light
 
-**id:** `everforest-light` · **mode:** light
+**id:** `mossbank-light` · **mode:** light · **based on:** Everforest Light
 
 | Role | Hex |
 |---|---|
@@ -826,11 +826,11 @@ Most themes already have a set in these styles; new work can extend a series or 
 
 ---
 
-<a id="flexoki-light"></a>
+<a id="parchment"></a>
 
-## Flexoki Light
+## Parchment
 
-**id:** `flexoki-light` · **mode:** light
+**id:** `parchment` · **mode:** light · **based on:** Flexoki Light
 
 | Role | Hex |
 |---|---|
@@ -890,11 +890,11 @@ Most themes already have a set in these styles; new work can extend a series or 
 
 ---
 
-<a id="gruvbox-light"></a>
+<a id="ember-light"></a>
 
-## Gruvbox Light
+## Ember Light
 
-**id:** `gruvbox-light` · **mode:** light
+**id:** `ember-light` · **mode:** light · **based on:** Gruvbox Light
 
 | Role | Hex |
 |---|---|
@@ -922,11 +922,11 @@ Most themes already have a set in these styles; new work can extend a series or 
 
 ---
 
-<a id="kanagawa-lotus"></a>
+<a id="ukiyo-day"></a>
 
-## Kanagawa Lotus
+## Ukiyo Day
 
-**id:** `kanagawa-lotus` · **mode:** light
+**id:** `ukiyo-day` · **mode:** light · **based on:** Kanagawa Lotus
 
 | Role | Hex |
 |---|---|
@@ -986,11 +986,11 @@ Most themes already have a set in these styles; new work can extend a series or 
 
 ---
 
-<a id="rose-pine"></a>
+<a id="petal"></a>
 
-## Rosé Pine
+## Petal
 
-**id:** `rose-pine` · **mode:** light
+**id:** `petal` · **mode:** light · **based on:** Rosé Pine Dawn
 
 | Role | Hex |
 |---|---|
@@ -1084,11 +1084,11 @@ Most themes already have a set in these styles; new work can extend a series or 
 
 ---
 
-<a id="tokyo-night-day"></a>
+<a id="shibuya-day"></a>
 
-## Tokyo Night Day
+## Shibuya Day
 
-**id:** `tokyo-night-day` · **mode:** light
+**id:** `shibuya-day` · **mode:** light · **based on:** Tokyo Night Day
 
 | Role | Hex |
 |---|---|
@@ -1116,11 +1116,11 @@ Most themes already have a set in these styles; new work can extend a series or 
 
 ---
 
-<a id="white"></a>
+<a id="chalk"></a>
 
-## White
+## Chalk
 
-**id:** `white` · **mode:** light
+**id:** `chalk` · **mode:** light
 
 | Role | Hex |
 |---|---|
