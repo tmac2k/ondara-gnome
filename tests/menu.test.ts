@@ -200,7 +200,7 @@ describe('palettes', () => {
     it('ships the bundled themes', () => {
         expect(allPalettes().map(p => p.id).sort()).toEqual([
             'ayu-mirage', 'chalk', 'dark', 'dracula', 'ember', 'ember-light', 'fjord',
-            'github-dark', 'github-light', 'lavender-dawn', 'lavender-dusk', 'mainframe', 'monokai-pro',
+            'github-dark', 'github-light', 'haze', 'lavender-dawn', 'lavender-dusk', 'mainframe', 'monokai-pro',
             'mossbank', 'mossbank-light', 'neon', 'night-owl', 'night-shift', 'nightfox', 'one-dark',
             'one-light', 'palenight', 'parchment', 'petal', 'shibuya', 'shibuya-day',
             'solaris-dark', 'solaris-light', 'solarized-dark', 'solarized-light', 'sora',

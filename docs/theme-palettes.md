@@ -1,6 +1,6 @@
 # Ondara Theme Palettes — Wallpaper Design Brief
 
-All 33 themes bundled with Ondara, with the exact colors each one uses, for designing new wallpapers that match.
+All 34 themes bundled with Ondara, with the exact colors each one uses, for designing new wallpapers that match.
 
 ## Specs
 
@@ -57,6 +57,7 @@ Most themes already have a set in these styles; new work can extend a series or 
 | [Monokai Pro](#monokai-pro) | `monokai-pro` | dark | `#2d2a2e` | `#fcfcfa` | `#ffd866` | `#ffd866` → `#ff6188` |
 | [Night Owl](#night-owl) | `night-owl` | dark | `#011627` | `#d6deeb` | `#82aaff` | `#82aaff` → `#c792ea` |
 | [Night Shift](#night-shift) | `night-shift` | dark | `#0f1619` | `#d0d8d7` | `#3a9e9e` | `#4fb8b8` → `#1f5a6a` |
+| [Haze](#haze) | `haze` | dark | `#0b1416` | `#d6dcd8` | `#f28c38` | `#2ec4c4` → `#f28c38` |
 | [Nightfox](#nightfox) | `nightfox` | dark | `#192330` | `#cdcecf` | `#719cd6` | `#719cd6` → `#63cdcf` |
 | [Fjord](#fjord) | `fjord` | dark | `#2e3440` | `#d8dee9` | `#88c0d0` | `#88c0d0` → `#81a1c1` |
 | [One Dark](#one-dark) | `one-dark` | dark | `#282c34` | `#abb2bf` | `#61afef` | `#61afef` → `#c678dd` |
@@ -499,6 +500,39 @@ Most themes already have a set in these styles; new work can extend a series or 
 | Brown | `#6e5444` | — |
 
 **Existing wallpapers (24):** `0-0_1-glow.png`, `0-dark-teal-vignette.jpg`, `0-wall.png`, `6-lowpoly-night-train.jpg`, `7-cyber-server-corridor.jpg`, `ai-waves-01.png`, `ai-waves-02.png`, `ai-waves-03.png`, `cinematic-teal-blurred-city-05.png`, `cinematic-teal-concrete-wall-04.png`, `cinematic-teal-diagonal-01.png`, `cinematic-teal-light-bars-03.png`, `cinematic-teal-lobby-wallpaper.png`, `cinematic-teal-particle-wave-08.png`, `cinematic-teal-rainy-street-06.png`, `midnight-blue-gradient.jpeg`, `navy-glow-gradient.jpg`, `night-shift-01-geometric.jpg`, `night-shift-02-pixel-art.jpg`, `night-shift-03-anime-landscape.jpg`, `night-shift-04-retro-poster.jpg`, `night-shift-05-painterly.jpg`, `night-shift-06-cinematic-scifi.jpg`, `teal-grunge-spotlight.jpg`
+
+---
+
+<a id="haze"></a>
+
+## Haze
+
+**id:** `haze` · **mode:** dark
+
+| Role | Hex |
+|---|---|
+| Background | `#0b1416` |
+| Darker background | `#050a0c` |
+| Dark background | `#081013` |
+| Lighter background | `#15262a` |
+| Selection | `#1d3a40` |
+| Muted | `#5a7578` |
+| Foreground | `#d6dcd8` |
+| Accent | `#f28c38` |
+| Window border | `#2ec4c4` → `#f28c38` |
+
+| Hue | Normal | Bright |
+|---|---|---|
+| Red | `#e0503c` | `#f2735f` |
+| Orange | `#f28c38` | `#ffab5e` |
+| Yellow | `#f2b84b` | `#ffd27a` |
+| Green | `#5fb3a1` | `#82cdbb` |
+| Cyan | `#2ec4c4` | `#6ee0dc` |
+| Blue | `#3aa6c9` | `#6cc4e0` |
+| Magenta | `#c97a9e` | `#e29ab9` |
+| Brown | `#8a5a3c` | — |
+
+**Existing wallpapers (8):** `0-0_haze-01-teal-orange-monolith.png`, `haze-02-orange-dust-ruins.png`, `haze-03-teal-rain-city.png`, `haze-04-rooftop-glow.png`, `haze-05-abstract-rain-glass.png`, `haze-06-flooded-hall.png`, `haze-07-painted-sea-wall.png`, `haze-08-retro-dunes-poster.png`
 
 ---
 

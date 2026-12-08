@@ -1,7 +1,7 @@
 <h1 align="center">Ondara</h1>
 
 <p align="center">
-  <b>Scrollable tiling for GNOME, and 33 themes that restyle the whole desktop in one keystroke.</b>
+  <b>Scrollable tiling for GNOME, and 34 themes that restyle the whole desktop in one keystroke.</b>
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#the-super-menu">Super menu</a> ·
-  <a href="#33-themes">Themes</a> ·
+  <a href="#34-themes">Themes</a> ·
   <a href="#keys">Keys</a> ·
   <a href="docs/SPEC.md">Spec</a>
 </p>
@@ -58,7 +58,7 @@ Enter to apply it everywhere.
   </tr>
 </table>
 
-## 33 themes
+## 34 themes
 
 Every theme comes with its own wallpapers and colors for the apps you use
 most. A few of them:
