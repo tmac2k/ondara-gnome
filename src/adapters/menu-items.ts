@@ -168,6 +168,11 @@ function importItems(ctx: MenuContext): MenuItem[] {
             () => t.importThemes('community', ['--all'], 'every community Omarchy theme'),
             {confirm: `Download all ${community.length} community Omarchy themes?`}));
     }
+    if (t.customRepo) {
+        items.push(row('import:custom', 'Sync Custom Themes',
+            'Install or update the themes in your custom themes repository', -1, 'emblem-synchronizing-symbolic',
+            () => t.syncCustomThemes(), {keywords: ['custom', 'sync', 'import', 'themes', 'repository', 'collection', 'wallpapers']}));
+    }
     items.push(row('import:url', 'Install from GitHub URL…',
         "Paste a theme repository's URL into the search, or copy it and press Enter", 2, 'insert-link-symbolic',
         () => installFromClipboard(t), {keywords: ['omarchy', 'import', 'install', 'github', 'url', 'link', 'repository', 'custom']}));
@@ -223,24 +228,41 @@ export function queryMenuItems(ctx: MenuContext, text: string): MenuItem[] {
 /** Appearance › Uninstall Themes: imported themes, one at a time or all together. */
 function uninstallItems(ctx: MenuContext): MenuItem[] {
     const imported = ctx.theme.imported;
-    if (imported.length === 0)
+    const collection = ctx.theme.collection;
+    if (imported.length === 0 && !collection)
         return [];
     const items: MenuItem[] = [
         category(Categories.uninstallThemes, 'Uninstall Themes', 'user-trash-symbolic', 7, Categories.appearance,
             ['uninstall', 'remove', 'delete', 'omarchy', 'themes']),
-        {
-            id: 'uninstall:all',
-            title: 'Uninstall All Themes',
-            subtitle: `Remove all ${imported.length} imported themes and their wallpapers`,
+    ];
+    if (collection) {
+        items.push({
+            id: 'uninstall:custom',
+            title: 'Remove Custom Themes',
+            subtitle: `Remove the themes and wallpapers ${collection.name} added`,
             kind: 'action',
             parent: Categories.uninstallThemes,
-            order: 0,
+            order: -1,
             icon: 'user-trash-symbolic',
-            keywords: ['uninstall', 'remove', 'delete', 'all'],
-            confirm: `Uninstall all ${imported.length} imported themes?`,
-            run: () => ctx.theme.uninstallThemes('--all', 'all imported themes'),
-        },
-    ];
+            keywords: ['uninstall', 'remove', 'delete', 'custom', 'collection', 'repository'],
+            confirm: `Remove everything ${collection.name} installed?`,
+            run: () => ctx.theme.removeCustomThemes(),
+        });
+    }
+    if (imported.length === 0)
+        return items;
+    items.push({
+        id: 'uninstall:all',
+        title: 'Uninstall All Themes',
+        subtitle: `Remove all ${imported.length} imported themes and their wallpapers`,
+        kind: 'action',
+        parent: Categories.uninstallThemes,
+        order: 0,
+        icon: 'user-trash-symbolic',
+        keywords: ['uninstall', 'remove', 'delete', 'all'],
+        confirm: `Uninstall all ${imported.length} imported themes?`,
+        run: () => ctx.theme.uninstallThemes('--all', 'all imported themes'),
+    });
     imported.forEach((p, i) => items.push({
         id: `uninstall:${p.id}`,
         title: p.name,

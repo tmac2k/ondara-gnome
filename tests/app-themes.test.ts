@@ -416,9 +416,18 @@ elif verb == 'read' and os.path.exists(stored):
         [scheme]: {previous: null, written: "'prefer-dark'"},
     }}));
 
+    // A wallpaper a custom theme collection added goes; the user's own beside it stays.
+    const share = join(home, 'data/ondara');
+    mkdirSync(join(share, 'backgrounds/haze'), {recursive: true});
+    writeFileSync(join(share, 'backgrounds/haze/extra.png'), 'collection');
+    writeFileSync(join(share, 'backgrounds/haze/mine.png'), 'mine');
+    writeFileSync(join(share, 'collections.json'), JSON.stringify({themes: [], wallpapers: {haze: ['extra.png', '../../x']}}));
+
     // The user picks their own htop colors afterwards: that stays.
     writeFileSync(htop, 'color_scheme=5\n');
     execFileSync('/bin/bash', ['uninstall.sh', '--keep-apps'], {stdio: ['ignore', 'ignore', 'inherit'], env});
+    expect(existsSync(join(share, 'backgrounds/haze/extra.png')) || existsSync(join(share, 'collections.json'))).toBe(false);
+    expect(existsSync(join(share, 'backgrounds/haze/mine.png'))).toBe(true);
 
     expect(readFileSync(btop, 'utf8')).toBe('color_theme = "Nord"\nupdate_ms = 900\n');
     expect(readFileSync(htop, 'utf8')).toBe('color_scheme=5\n');

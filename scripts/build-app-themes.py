@@ -11,7 +11,7 @@ from render import render_theme, templates, write_vsix  # noqa: E402
 dest = Path(sys.argv[1])
 dest.mkdir()
 # apply.py renders imported (Omarchy) themes itself, so it needs the renderer too.
-for name in ("apply.py", "render.py", "omarchy.py"):
+for name in ("apply.py", "render.py", "omarchy.py", "custom.py"):
     shutil.copy(source / name, dest)
 # The shared templates from the themes submodule, then Ondara for GNOME's own.
 shutil.copytree(source.parent / "themes" / "templates", dest / "templates")

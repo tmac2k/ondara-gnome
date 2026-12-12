@@ -585,6 +585,21 @@ else:
     doomed_dirs = [SHARE / "themes"] + [backgrounds / name for name in imported]
     doomed_files = [f for f in backgrounds.rglob("*")
                     if f.is_file() and not f.is_symlink() and not inside(f, doomed_dirs) and blob(f) in shipped]
+    # The wallpapers a custom theme collection added (app-themes/custom.py), and its record.
+    try:
+        collection = json.loads((SHARE / "collections.json").read_text())
+    except (OSError, ValueError):
+        collection = {}
+    for theme, names in (collection.get("wallpapers") or {}).items() if isinstance(collection, dict) else ():
+        for name in names if isinstance(names, list) else ():
+            if not (re.match(r"^[a-z0-9][a-z0-9-]*$", str(theme)) and isinstance(name, str)
+                    and "/" not in name and not name.startswith(".")):
+                continue
+            f = backgrounds / theme / name
+            if f.is_file() and not f.is_symlink() and f not in doomed_files and not inside(f, doomed_dirs):
+                doomed_files.append(f)
+    if (SHARE / "collections.json").is_file():
+        doomed_files.append(SHARE / "collections.json")
 kept = [f for f in SHARE.rglob("*")
         if not f.is_dir() and not inside(f, doomed_dirs) and f not in set(doomed_files)]
 

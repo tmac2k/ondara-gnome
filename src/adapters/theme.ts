@@ -9,7 +9,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {githubRepoUrl, repoLabel} from '../core/github.js';
 import {DEFAULT_THEME, RENAMED_THEMES, importedPalettes, renamedWallpaper, isImported, nearestGnomeAccent, paletteById, type Palette} from '../core/menu/palette.js';
 import {chosenBackground, listBackgrounds, openBackgroundsFolder, setChosenBackground} from './backgrounds.js';
-import {loadImportedThemes, readCatalog} from './imported-themes.js';
+import {loadImportedThemes, readCatalog, readCollection} from './imported-themes.js';
 import {applyFolderColors} from './folders.js';
 import {changeRemembered} from './originals.js';
 import type {SettingsAdapter} from './settings.js';
@@ -131,7 +131,10 @@ function runHelperLive(argv: string[], onProgress: (p: Progress) => void): Promi
 }
 
 /** The JSON summary on a helper's last stdout line. */
-function summary(stdout: string): {imported?: string[]; failed?: {name: string; error: string}[]; removed?: string[]} {
+function summary(stdout: string): {
+    imported?: string[]; failed?: {name: string; error: string}[]; removed?: string[];
+    wallpapers?: number; removed_wallpapers?: number; name?: string;
+} {
     try {
         return JSON.parse(stdout.trim().split('\n').pop() ?? '{}');
     } catch {
@@ -358,6 +361,90 @@ export class ThemeService {
             return false;
         this.importThemes('community', [url], repoLabel(url));
         return true;
+    }
+
+    // ------------------------------------------------------------ custom themes
+
+    /** The custom themes repository set in the preferences, or ''. */
+    get customRepo(): string {
+        return this._settings.gsettings.get_string('custom-themes-repo').trim();
+    }
+
+    /** What the last custom theme sync installed, or null. */
+    get collection() {
+        return readCollection();
+    }
+
+    /**
+     * Install the custom themes repository's themes and wallpapers (custom.py
+     * sync). What an earlier sync added and the repository no longer lists goes.
+     */
+    syncCustomThemes(): void {
+        const url = this.customRepo;
+        if (!url) {
+            Main.notify('Ondara', 'Set a custom themes repository in Preferences › Appearance first.');
+            return;
+        }
+        this._waiting++;
+        if (this._busy)
+            this._progressWaiting();
+        this._queue('Importing custom themes…', async () => {
+            this._waiting--;
+            this._progress({title: 'Syncing custom themes', detail: 'Fetching the repository…', status: 'working'});
+            try {
+                const stdout = await runHelperLive(['python3', helperPath('custom.py'), 'sync', url], p => {
+                    this._progress({
+                        title: 'Syncing custom themes',
+                        detail: p.total > 1 ? `${p.index + 1} of ${p.total} · ${p.name} · ${p.step}` : p.step,
+                        fraction: p.total > 1 ? p.index / p.total : null,
+                        status: 'working',
+                    });
+                });
+                const out = summary(stdout);
+                this._forget(out.removed ?? []);
+                this.backgroundChanged();
+                const parts = [];
+                const themes = out.imported?.length ?? 0;
+                if (themes > 0)
+                    parts.push(`${themes} theme${themes === 1 ? '' : 's'}`);
+                if (out.wallpapers)
+                    parts.push(`${out.wallpapers} new wallpaper${out.wallpapers === 1 ? '' : 's'}`);
+                const removed = (out.removed?.length ?? 0) + (out.removed_wallpapers ?? 0);
+                if (removed > 0)
+                    parts.push(`${removed} removed`);
+                const failed = out.failed ?? [];
+                if (failed.length > 0) {
+                    Main.notify('Ondara', `Synced ${out.name ?? 'custom themes'}. ${failed.length} failed: ` +
+                        `${failed.slice(0, 3).map(f => `${f.name} (${f.error})`).join(', ')}${failed.length > 3 ? ', …' : ''}`);
+                }
+                this._progress({
+                    title: `Synced ${out.name ?? 'custom themes'}`,
+                    detail: (parts.length > 0 ? parts.join(' · ') : 'Up to date') +
+                        (failed.length > 0 ? ` · ${failed.length} failed, see the notification` : ''),
+                    fraction: failed.length > 0 ? null : 1,
+                    status: failed.length > 0 ? 'error' : 'done',
+                });
+            } catch (e) {
+                logError(e as Error, '[Ondara] custom themes');
+                Main.notify('Ondara', `Couldn't sync custom themes. ${(e as Error).message}`);
+                this._progress({title: "Couldn't sync custom themes", detail: (e as Error).message, status: 'error'});
+            }
+        });
+    }
+
+    /** Remove every theme and wallpaper the custom themes repository installed (custom.py remove). */
+    removeCustomThemes(): void {
+        this._queue('Uninstalling custom themes…', async () => {
+            try {
+                const out = summary(await runHelper(['python3', helperPath('custom.py'), 'remove']));
+                this._forget(out.removed ?? []);
+                this.backgroundChanged();
+                Main.notify('Ondara', 'Removed the custom themes and wallpapers.');
+            } catch (e) {
+                logError(e as Error, '[Ondara] remove custom themes');
+                Main.notify('Ondara', `Couldn't remove the custom themes. ${(e as Error).message}`);
+            }
+        });
     }
 
     /** Another import was asked for while one runs. */

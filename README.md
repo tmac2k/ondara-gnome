@@ -212,6 +212,29 @@ in `~/.local/share/ondara/themes/<id>/theme.json` and the wallpapers in
 `~/.local/share/ondara/backgrounds/<id>/`. VS Code gets an extra
 "Ondara Imported Theme" extension holding the imported theme you picked.
 
+### Custom theme collections
+
+Keep your own themes, extra wallpapers for Ondara's themes, and a list of
+Omarchy themes in a git repository with an `ondara-themes.json` at its root
+(the format is in
+[ondara-custom-themes](https://github.com/tmac2k/ondara-custom-themes)). Put its
+URL in Preferences › Appearance › Themes › **Custom themes repository**, such
+as `git@github.com:you/your-themes.git`, then choose **Sync Custom Themes**
+under Appearance › Import Omarchy Themes in the Super menu. Sync again after
+changing the repository.
+
+Git fetches it with your own setup (ssh keys, or a credential helper for
+https), so the repository can be private; keep tokens out of the URL. Nothing
+in it runs: Ondara reads the manifest, each theme's `colors.toml` and
+`light.mode`, and images. New themes are installed as `custom-<folder>`, an
+entry with `extends` adds its wallpapers to that theme's folder, and the
+Omarchy themes it lists are imported like community ones.
+
+Ondara remembers what a sync added in `~/.local/share/ondara/collections.json`.
+The next sync removes what the repository no longer lists, and
+**Remove Custom Themes** under Appearance › Uninstall Themes removes all of it.
+A wallpaper or theme you already had, or added yourself, is never touched.
+
 ### Ondara themes in Omarchy
 
 It works the other way too: every Ondara theme can be installed into
@@ -499,7 +522,7 @@ src/
     windows.ts        window classification and signal tracking
     workspaces.ts     strips per workspace × monitor
     keybindings.ts    our keys, conflicts, workspace keys, edge tiling
-    imported-themes.ts  Omarchy themes on disk and the cached list of importable ones
+    imported-themes.ts  imported and custom themes on disk, and the cached list of importable ones
     overview.ts       workspace-switch animation and popup patches, overview/lock state
     lock-screen.ts    keeps the lock screen visible before the screen goes black
     settings.ts       typed GSettings

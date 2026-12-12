@@ -566,15 +566,19 @@ def vscode(theme):
 
 
 def render_imported(palette):
-    """An imported (Omarchy) theme's app files, rendered from the palette the extension sends."""
+    """An imported (Omarchy or custom) theme's app files, rendered from the palette the extension sends."""
     sys.path.insert(0, str(ROOT))
     from render import render_theme, write_vsix
-    if not re.match(r"^omarchy-[a-z0-9][a-z0-9-]{0,80}$", palette.get("id", "")):
+    if not re.match(r"^(?:omarchy|custom)-[a-z0-9][a-z0-9-]{0,80}$", palette.get("id", "")):
         sys.exit("Unknown Ondara theme")
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "ondara"
     folder = state / "imported-app-theme" / palette["id"]
     shutil.rmtree(folder, ignore_errors=True)
-    label = palette["name"] if palette["name"].startswith("Omarchy") else "Omarchy " + palette["name"]
+    # A custom collection's theme keeps its own name.
+    if palette["id"].startswith("custom-") or palette["name"].startswith("Omarchy"):
+        label = palette["name"]
+    else:
+        label = "Omarchy " + palette["name"]
     theme = render_theme(palette, folder, label)
     # The version follows the colors, so Code reinstalls only when they change.
     version = f"1.0.{zlib.crc32(json.dumps([label, theme], sort_keys=True).encode())}"

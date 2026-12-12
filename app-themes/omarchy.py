@@ -99,7 +99,8 @@ def slugify(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:48] or "theme"
 
 
-VALID_ID = re.compile(r"^omarchy-[a-z0-9][a-z0-9-]{0,80}$")
+# custom-<slug> themes come from a custom theme collection (custom.py).
+VALID_ID = re.compile(r"^(?:omarchy|custom)-[a-z0-9][a-z0-9-]{0,80}$")
 
 
 # ---------------------------------------------------------------- colors
@@ -196,7 +197,7 @@ def store_theme(theme_id, name, source, values, images):
 def installed():
     """Imported themes: [{id, name, source}] in name order."""
     themes = []
-    for path in sorted(THEMES.glob("omarchy-*/theme.json")):
+    for path in sorted([*THEMES.glob("omarchy-*/theme.json"), *THEMES.glob("custom-*/theme.json")]):
         try:
             data = json.loads(path.read_text())
             themes.append({"id": data["id"], "name": data["name"], "source": data.get("source", "")})
@@ -314,12 +315,43 @@ def import_official(entry, step=lambda _: None):
     store_theme(entry["id"], entry["name"], f"https://github.com/{OFFICIAL_REPO}/tree/master/{base}", values, images)
 
 
+GIT_REF = re.compile(r"^[A-Za-z0-9._/-]{1,200}$")
+
+
+def repo_subpath(path):
+    """A folder inside a repository ("synthwave/dark"), or ValueError for one that could leave it."""
+    parts = path.strip("/").split("/")
+    if not path.strip("/") or any(p in ("", ".", "..") or "\\" in p for p in parts):
+        raise ValueError(f"bad path {path!r}")
+    return "/".join(parts)
+
+
 def import_community(entry, step=lambda _: None):
+    """A community theme from GitHub. `entry` may name a branch, tag or commit in
+    "ref" (default: the default branch) and the theme's folder in "path" (default:
+    the shallowest folder with colors.toml or alacritty.toml)."""
     m = GITHUB_REPO.match(entry["url"])
     if not m:
         raise ValueError("not a GitHub repository URL")
     owner, repo = m[1], m[2]
-    data = fetch(f"https://codeload.github.com/{owner}/{repo}/tar.gz/HEAD")
+    ref = entry.get("ref") or "HEAD"
+    if not GIT_REF.match(ref) or ".." in ref:
+        raise ValueError(f"bad ref {ref!r}")
+    if entry.get("path"):
+        root = repo_subpath(entry["path"])
+        values, images = community_folder(owner, repo, ref, root, step)
+    else:
+        root = None
+        values, images = community_archive(owner, repo, ref, step)
+    source = entry["url"]
+    if entry.get("ref") or root:
+        source += f"/tree/{ref}" + (f"/{root}" if root else "")
+    store_theme(entry["id"], entry["name"], source, values, images)
+
+
+def community_archive(owner, repo, ref, step):
+    """The theme in a repository's archive: its shallowest folder with colors.toml (or alacritty.toml)."""
+    data = fetch(f"https://codeload.github.com/{owner}/{repo}/tar.gz/{urllib.parse.quote(ref, safe='/')}")
     # Read the files we want straight out of the archive; nothing is extracted.
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
         files = {}
@@ -329,7 +361,6 @@ def import_community(entry, step=lambda _: None):
             parts = member.name.split("/")[1:]  # drop GitHub's "<repo>-<sha>/" folder
             if parts and all(p and p not in (".", "..") for p in parts):
                 files["/".join(parts)] = member
-        # The theme folder: the shallowest one with colors.toml (or alacritty.toml).
         candidates = sorted((p for p in files if p.split("/")[-1] in ("colors.toml", "alacritty.toml")),
                             key=lambda p: (p.count("/"), not p.endswith("colors.toml")))
         if not candidates:
@@ -358,7 +389,42 @@ def import_community(entry, step=lambda _: None):
                     blob = read(rel[len(prefix):], MAX_IMAGE)
                     if blob and image_ok(name, blob):
                         images.append((name, blob))
-    store_theme(entry["id"], entry["name"], entry["url"], values, images)
+    return values, images
+
+
+def community_folder(owner, repo, ref, root, step):
+    """The theme in one folder of a repository, file by file: repositories holding
+    many themes (bjarneo/100-themes) are too big to download whole."""
+    def listing(path):
+        query = "" if ref == "HEAD" else "?ref=" + urllib.parse.quote(ref, safe="")
+        entries = fetch_json(f"https://api.github.com/repos/{owner}/{repo}/contents/{urllib.parse.quote(path)}{query}")
+        if not isinstance(entries, list):
+            raise ValueError(f"{path} is not a folder")
+        return {e["name"]: e for e in entries if isinstance(e, dict) and isinstance(e.get("name"), str)}
+
+    def raw(rel, limit):
+        return fetch(f"https://raw.githubusercontent.com/{owner}/{repo}/{urllib.parse.quote(ref, safe='/')}/"
+                     + urllib.parse.quote(f"{root}/{rel}"), limit)
+
+    files = listing(root)
+    is_file = lambda name: files.get(name, {}).get("type") == "file"
+    if is_file("colors.toml"):
+        values = parse_colors_toml(raw("colors.toml", MAX_TEXT).decode("utf-8", "replace"))
+    elif is_file("alacritty.toml"):
+        values = parse_alacritty_toml(raw("alacritty.toml", MAX_TEXT).decode("utf-8", "replace"))
+    else:
+        raise ValueError(f"no colors.toml or alacritty.toml in {root}")
+    values = clean_values(values, is_file("light.mode"))
+    step("Saving wallpapers…")
+    images = []
+    if files.get("backgrounds", {}).get("type") == "dir":
+        for name, e in sorted(listing(f"{root}/backgrounds").items()):
+            if (e.get("type") == "file" and safe_file_name(name) and Path(name).suffix.lower() in IMAGE_TYPES
+                    and isinstance(e.get("size"), int) and e["size"] <= MAX_IMAGE):
+                blob = raw(f"backgrounds/{name}", MAX_IMAGE)
+                if image_ok(name, blob):
+                    images.append((name, blob))
+    return values, images
 
 
 def run_imports(kind, wanted):

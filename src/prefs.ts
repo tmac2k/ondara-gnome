@@ -12,6 +12,7 @@ import {allPalettes, DEFAULT_THEME, type Palette} from './core/menu/palette.js';
 import {addBackground, backgroundLabel, backgroundsDir, chosenBackground, listBackgrounds, openBackgroundsFolder, setChosenBackground} from './adapters/backgrounds.js';
 import {DOCK_CHOICES, DOCK_ICON_SIZES, DockService, dockTransparencyLabel} from './adapters/dock.js';
 import {loadImportedThemes} from './adapters/imported-themes.js';
+import {collectionRepoUrl} from './core/github.js';
 import {DEFAULT_FLOAT_RULES, parseRules, type FloatRule} from './core/rules.js';
 
 const KEYBINDINGS: [string, string][] = [
@@ -237,6 +238,18 @@ function appearancePage(settings: Gio.Settings): Adw.PreferencesPage {
             settings.set_string('theme', id);
     });
     themes.add(themeRow);
+    // A git repository with ondara-themes.json; Sync Custom Themes in the Super menu installs it.
+    const repo = entryRow(settings, 'custom-themes-repo', 'Custom themes repository',
+        () => settings.get_string('custom-themes-repo'), text => {
+            const url = text.trim() ? collectionRepoUrl(text) : '';
+            if (url === null)
+                return false;
+            settings.set_string('custom-themes-repo', url);
+            return true;
+        });
+    repo.tooltip_text = 'A git repository with ondara-themes.json, such as git@github.com:you/your-themes.git. ' +
+        'Then use Sync Custom Themes in the Super menu.';
+    themes.add(repo);
     page.add(themes);
     page.add(backgroundsGroup(settings, palettes));
     const dock = dockGroup(settings);

@@ -190,6 +190,11 @@
       <summary>Each theme's wallpaper</summary>
       <description>Theme id to a file name in ~/.local/share/ondara/backgrounds/&lt;theme&gt;/, or '' for the theme's solid background color. A theme with no entry uses its default image.</description>
     </key>
+    <key name="custom-themes-repo" type="s">
+      <default>''</default>
+      <summary>Custom themes repository</summary>
+      <description>A git repository with ondara-themes.json at its root (https://, ssh:// or git@host:path), fetched with your own git setup so it can be private. Sync Custom Themes in the Super menu installs what it lists. Empty for none.</description>
+    </key>
     <key name="menu-usage" type="s">
       <default>''</default>
       <summary>Internal: Super menu history and favorites (JSON)</summary>

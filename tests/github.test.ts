@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 
-import {githubRepoUrl, repoLabel} from '../src/core/github.js';
+import {collectionRepoUrl, githubRepoUrl, repoLabel} from '../src/core/github.js';
 
 describe('githubRepoUrl', () => {
     it('takes the forms people paste', () => {
@@ -24,5 +24,18 @@ describe('githubRepoUrl', () => {
 
     it('labels a repository by owner and name', () => {
         expect(repoLabel('https://github.com/owner/repo')).toBe('owner/repo');
+    });
+});
+
+describe('collectionRepoUrl', () => {
+    it('takes the clone URLs git understands', () => {
+        for (const url of ['git@github.com:you/themes.git', 'https://github.com/you/themes', 'ssh://git@host:2222/you/themes.git', 'file:///srv/themes'])
+            expect(collectionRepoUrl(`  ${url} `)).toBe(url);
+    });
+
+    it('refuses credentials in the URL and anything git could take as an option', () => {
+        for (const text of ['', 'themes', '-uhttps://x', 'ext::sh -c x', 'https://user:token@github.com/a/b',
+            'https://token@github.com/a/b', 'http://github.com/a/b', 'git@github.com:a b'])
+            expect(collectionRepoUrl(text)).toBeNull();
     });
 });

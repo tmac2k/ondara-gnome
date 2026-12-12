@@ -1,5 +1,6 @@
-// Themes imported from Omarchy (app-themes/omarchy.py writes them), shared by
-// the shell and the preferences window (no Shell imports here). Each one is
+// Themes imported from Omarchy (app-themes/omarchy.py writes them) or from a
+// custom theme collection (app-themes/custom.py), shared by the shell and the
+// preferences window (no Shell imports here). Each one is
 // ~/.local/share/ondara/themes/<id>/theme.json: {id, name, source, values}.
 // The list of themes that can be imported is cached in
 // ~/.cache/ondara/omarchy-catalog.json.
@@ -10,7 +11,7 @@ import GLib from 'gi://GLib';
 import {setImportedThemes} from '../core/menu/palette.js';
 import type {RawTheme} from '../core/menu/raw-theme.js';
 
-const ID = /^omarchy-[a-z0-9][a-z0-9-]{0,80}$/;
+const ID = /^(?:omarchy|custom)-[a-z0-9][a-z0-9-]{0,80}$/;
 const decoder = new TextDecoder();
 
 export interface CatalogEntry {
@@ -103,5 +104,38 @@ export function readCatalog(): OmarchyCatalog | null {
         official: entries(data.official),
         community: entries(data.community),
         errors: Array.isArray(data.errors) ? data.errors.filter(e => typeof e === 'string') : [],
+    };
+}
+
+/** What the last custom theme sync installed (~/.local/share/ondara/collections.json). */
+export interface CustomCollection {
+    url: string;
+    name: string;
+    themes: string[];
+    /** Theme id to the wallpaper files the collection added to it. */
+    wallpapers: Record<string, string[]>;
+}
+
+/** The installed custom theme collection, or null when there is none. */
+export function readCollection(): CustomCollection | null {
+    const data = readJson(GLib.build_filenamev([GLib.get_user_data_dir(), 'ondara', 'collections.json'])) as
+        Partial<CustomCollection> | null;
+    if (!data || typeof data !== 'object')
+        return null;
+    const themes = Array.isArray(data.themes) ? data.themes.filter((t): t is string => typeof t === 'string') : [];
+    const wallpapers: Record<string, string[]> = {};
+    if (data.wallpapers && typeof data.wallpapers === 'object') {
+        for (const [id, names] of Object.entries(data.wallpapers)) {
+            if (Array.isArray(names))
+                wallpapers[id] = names.filter((n): n is string => typeof n === 'string');
+        }
+    }
+    if (themes.length === 0 && Object.values(wallpapers).every(n => n.length === 0))
+        return null;
+    return {
+        url: typeof data.url === 'string' ? data.url : '',
+        name: typeof data.name === 'string' ? data.name : 'Custom themes',
+        themes,
+        wallpapers,
     };
 }
