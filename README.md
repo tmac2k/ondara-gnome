@@ -279,8 +279,10 @@ columns fill the screen it hides. The Show Apps button sits at the top of the
 dock rather than the bottom.
 
 Ubuntu already has Ubuntu Dock. Elsewhere (Debian, Fedora) the installer
-installs Dash to Dock from your distro's packages and enables it; log out and
-back in for it to appear. `--skip-apps` skips installing it. The installer sets
+installs Dash to Dock from your distro's packages, or from
+[extensions.gnome.org](https://extensions.gnome.org/extension/307/dash-to-dock/)
+into your extensions folder when there is no package or no sudo, and enables
+it; log out and back in for it to appear. `--skip-apps` skips installing it. The installer sets
 the dock's position, hiding and Show Apps placement on every run, so change them after it if you want
 something else.
 
@@ -312,7 +314,8 @@ The installer asks what to set up, in three categories. Space turns a category
 on or off; **Advanced** lists every item to turn on or off one by one. Software
 that is already installed shows as "already installed" and is left alone.
 Nothing changes until you confirm the review screen. It then asks for your
-password once, and runs each part as one step: the step's latest output shows
+password once, if anything picked needs it (see [Without sudo](#without-sudo)),
+and runs each part as one step: the step's latest output shows
 underneath while it runs, and all of it goes to a log in `/tmp`.
 
 | Category | Items |
@@ -330,13 +333,39 @@ Without a terminal, or for scripts, pass `--yes` to install Ondara Core
 without asking, or `--only core,browsers,developer,ubuntu-font` to pick categories.
 `--skip-apps` installs no software (only the extension, its themes and
 wallpapers, and turning off other tilers), and `--keep-other-tilers` leaves
-other tiling extensions on.
+other tiling extensions on. `--no-sudo` installs only into your home folder.
+
+### Without sudo
+
+Ondara itself, its themes and wallpapers, both fonts, square corners, the dock
+and Starship never need sudo. Software from your package manager does. With
+`--no-sudo`, or on its own when `sudo` isn't installed or there is neither a
+terminal to ask for the password nor sudo that works without one, the
+installer never asks for it:
+
+- **btop** and **Neovim** come from their GitHub releases, and **VS Code** from
+  Microsoft's `.tar.gz`, each after checking its SHA-256, into
+  `~/.local/opt/<name>`, with the command linked in `~/.local/bin` and a
+  desktop entry for btop and VS Code in `~/.local/share/applications`. They
+  don't update with the system; uninstall and install again for a newer one.
+- **Ghostty** and **Chromium** that are already installed become your default
+  terminal and browser; the system-wide `x-terminal-emulator` and
+  `x-www-browser` stay as they are.
+- **Ghostty**, **Chromium** and **Google Chrome** when they aren't installed,
+  and **htop**, **git** and **Vim**, show as "needs sudo to install" and are
+  left out.
+
+Apps in `~/.local/bin` need it on your `PATH`, as Ubuntu's and Fedora's
+default shell profiles put it once the folder exists; log out and back in after
+the first install there.
 
 What each part does:
 
-- **Ondara** is built here from the TypeScript sources with Node.js 18+, which
-  the installer installs with your package manager (apt, dnf, pacman or
-  zypper) if it's missing. The installed extension doesn't use Node.
+- **Ondara** is built here from the TypeScript sources with Node.js 18+. If
+  that's missing, the installer downloads the latest Node.js 22 from
+  nodejs.org into `~/.cache/ondara/node` after checking its SHA-256, and uses
+  it only for the build: it isn't put on your `PATH`, and it needs no sudo. The
+  installed extension doesn't use Node.
 - **Themes and wallpapers** copies the bundled wallpapers to
   `~/.local/share/ondara/backgrounds/`, gives btop a transparent background,
   gives GNOME Terminal Ghostty's font and transparency, and applies the theme

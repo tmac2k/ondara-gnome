@@ -53,17 +53,43 @@ dock_set() {
     fi
 }
 
+# Where Dash to Dock comes from: "pkg", the distribution's package, or "ego",
+# extensions.gnome.org into your extensions folder, which needs no sudo (and
+# GNOME keeps it updated from there).
+dock_source() {
+    if [ "$NO_SUDO" = 0 ] && [ -n "$PM" ] && pkg_available "$(dock_pkg)"; then echo pkg; else echo ego; fi
+}
+
+# Dash to Dock from extensions.gnome.org, the release for this GNOME Shell.
+install_dock_ego() {
+    local shell tmp url status=1
+    shell=$(gnome-shell --version 2>/dev/null | sed -n 's/^GNOME Shell \([0-9]*\).*/\1/p')
+    [ -n "$shell" ] || { echo "Can't tell which GNOME Shell this is"; return 1; }
+    tmp=$(mktemp -d) || return 1
+    if download "https://extensions.gnome.org/extension-info/?uuid=$DOCK_UUID&shell_version=$shell" "$tmp/info.json" &&
+        url=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["download_url"])' "$tmp/info.json" 2>/dev/null) &&
+        echo "Downloading Dash to Dock for GNOME $shell from extensions.gnome.org" &&
+        download "https://extensions.gnome.org$url" "$tmp/dock.zip" &&
+        gnome-extensions install --force "$tmp/dock.zip"; then
+        status=0
+    else
+        echo "extensions.gnome.org has no Dash to Dock for GNOME $shell"
+    fi
+    rm -rf "$tmp"
+    [ $status -eq 0 ] && record dir "$EXT_ROOT/$DOCK_UUID"
+    return $status
+}
+
 # Stock GNOME (Debian, Fedora) has no dock: install Dash to Dock and turn it
 # on (Ubuntu's session turns Ubuntu Dock on by itself), then set it up.
 dock_setup() {
-    local pkg new=false
+    local new=false
     if ! dock_present; then
-        pkg=$(dock_pkg)
-        if [ -z "$PM" ] || ! pkg_available "$pkg"; then
-            echo "TODO: There is no Dash to Dock package for this system. Install it from https://extensions.gnome.org/extension/307/dash-to-dock/ and run install.sh again."
-            return 1
+        if [ "${DOCK_SOURCE:-$(dock_source)}" = pkg ]; then
+            pkg_install_recorded "$(dock_pkg)" || return 1
+        else
+            install_dock_ego || return 1
         fi
-        pkg_install_recorded "$pkg" || return 1
         extension_installed "$DOCK_UUID" || { echo "Dash to Dock is not where GNOME looks for it"; return 1; }
         new=true
     fi

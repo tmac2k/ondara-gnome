@@ -2,6 +2,10 @@
 # The package manager, and the record of what install.sh installed. Shared by
 # install.sh and the installers in lib/components/.
 
+# 1 when install.sh runs without sudo (--no-sudo, no sudo here, or no terminal
+# to ask for the password): only what goes in your home folder is installed.
+NO_SUDO=${NO_SUDO:-0}
+
 PM=""
 for candidate in apt-get dnf pacman zypper; do
     if command -v "$candidate" >/dev/null; then PM=$candidate; break; fi
@@ -12,6 +16,7 @@ unset candidate
 # uninstall.sh removes only the software listed here, so anything that was
 # already on the machine stays. One tab-separated line per item:
 #   pkg <package manager> <package>    snap <name>    file <path>
+#   dir <path>        a folder in $HOME: an app from its release, a GNOME extension
 #   repo <path>       a package source (or its signing key) install.sh added, outside $HOME
 #   ext <uuid>        a conflicting extension this script disabled
 #   enabled <uuid>    an extension this script enabled
@@ -148,4 +153,89 @@ download() {
     elif command -v wget >/dev/null; then wget -qO "$2" "$1"
     else python3 -c 'import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])' "$1" "$2"
     fi
+}
+
+# ---- Apps from their own releases, into your home folder ----
+# Without sudo, the apps that ship a build that runs anywhere come from that
+# build: unpacked into ~/.local/opt/<name>, its commands linked into
+# ~/.local/bin, both recorded so uninstall.sh removes them.
+
+LOCAL_OPT="$HOME/.local/opt"
+LOCAL_BIN="$HOME/.local/bin"
+
+sha256_ok() {
+    local sum=$1 file=$2 got
+    if command -v sha256sum >/dev/null; then got=$(sha256sum "$file" | cut -d' ' -f1)
+    else got=$(python3 -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$file"); fi
+    [ "$got" = "$sum" ] || { echo "The download's SHA-256 is $got, not $sum: left it out"; return 1; }
+}
+
+# The download URL and SHA-256 of a GitHub release's asset, as "<url> <sha256>".
+#   github_asset <owner/repo> <asset name>
+github_asset() {
+    local json
+    json=$(mktemp) || return 1
+    download "https://api.github.com/repos/$1/releases/latest" "$json" || { rm -f "$json"; return 1; }
+    python3 - "$json" "$2" <<'PY'
+import json, sys
+release = json.load(open(sys.argv[1]))
+for asset in release.get("assets", []):
+    if asset["name"] == sys.argv[2] and asset.get("digest", "").startswith("sha256:"):
+        print(asset["browser_download_url"], asset["digest"].removeprefix("sha256:"))
+        sys.exit(0)
+sys.exit(f"No {sys.argv[2]} with a SHA-256 in the latest release")
+PY
+    local status=$?
+    rm -f "$json"
+    return $status
+}
+
+# Unpack a .tar.gz into <dest> after checking its SHA-256: the folder it holds
+# (whatever its name, ./ or not), or all of it when it holds more. A copy
+# already there is replaced only once the new one is unpacked.
+#   unpack_release <dest> <url> <sha256>
+unpack_release() {
+    local dest=$1 url=$2 sum=$3 tmp stage top status=1
+    tmp=$(mktemp -d) || return 1
+    stage="$dest.new.$$"
+    echo "Downloading $url"
+    if download "$url" "$tmp/release.tar.gz" && sha256_ok "$sum" "$tmp/release.tar.gz" &&
+        rm -rf "$stage" && mkdir -p "$stage/x" && tar -xzf "$tmp/release.tar.gz" -C "$stage/x"; then
+        top=$(find "$stage/x" -mindepth 1 -maxdepth 1)
+        if [ "$(printf '%s\n' "$top" | wc -l)" -eq 1 ] && [ -d "$top" ] && [ ! -L "$top" ]; then :; else top="$stage/x"; fi
+        rm -rf "$dest" && mv "$top" "$dest" && status=0
+    fi
+    rm -rf "$tmp" "$stage"
+    return $status
+}
+
+# An app from its release into ~/.local/opt/<name>, with its commands in ~/.local/bin.
+#   local_install <name> <url> <sha256> <command>=<path inside the release>...
+local_install() {
+    local name=$1 url=$2 sum=$3 dest="$LOCAL_OPT/$1" pair link had=false
+    shift 3
+    [ -e "$dest" ] && had=true
+    mkdir -p "$LOCAL_OPT" "$LOCAL_BIN" || return 1
+    unpack_release "$dest" "$url" "$sum" || return 1
+    $had || record dir "$dest"
+    for pair in "$@"; do
+        link="$LOCAL_BIN/${pair%%=*}"
+        if [ -e "$link" ] && [ ! -L "$link" ]; then
+            echo "TODO: $(short_path "$link") is a file of yours, so it doesn't run $name from ~/.local/opt/$name/${pair#*=}."
+            continue
+        fi
+        [ -L "$link" ] || record file "$link"
+        ln -sfn "$dest/${pair#*=}" "$link" || return 1
+    done
+    echo "Installed $name to $(short_path "$dest")"
+}
+
+# A desktop entry in ~/.local/share/applications, so the app is in the app grid.
+#   local_desktop_entry <file name> <content>
+local_desktop_entry() {
+    local dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+    mkdir -p "$dir" || return 1
+    [ -e "$dir/$1" ] || record file "$dir/$1"
+    printf '%s\n' "$2" > "$dir/$1"
+    command -v update-desktop-database >/dev/null && update-desktop-database "$dir" 2>/dev/null || true
 }

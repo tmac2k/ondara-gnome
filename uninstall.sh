@@ -664,7 +664,9 @@ still_installed() {
     case "$kind" in
         pkg) pkg_installed "$a" "$b" ;;
         snap) snap list "$a" >/dev/null 2>&1 ;;
-        file) [[ "$a" == "$HOME"/* ]] && [ -f "$a" ] ;;
+        file) [[ "$a" == "$HOME"/* ]] && { [ -f "$a" ] || [ -L "$a" ]; } ;;
+        # An app from its release, or an extension from extensions.gnome.org.
+        dir) [[ "$a" == "$HOME"/?*/?* ]] && [ -d "$a" ] && [ ! -L "$a" ] ;;
         # A package source (or its key) install.sh added: only where those live.
         repo)
             case "$a" in
@@ -677,7 +679,7 @@ still_installed() {
 
 # Asking the package manager what each package would take along takes a few seconds.
 if $INTERACTIVE; then printf '\n  Checking what install.sh installed...\n'; fi
-pm="" pkgs=() snaps=() files=() repos=() needed=() from_history=()
+pm="" pkgs=() snaps=() files=() dirs=() repos=() needed=() from_history=()
 if [ -f "$MANIFEST" ]; then
     while IFS= read -r line; do
         still_installed "$line" || continue
@@ -686,6 +688,7 @@ if [ -f "$MANIFEST" ]; then
             pkg) pm=$a; pkgs+=("$b") ;;
             snap) snaps+=("$a") ;;
             file) files+=("$a") ;;
+            dir) dirs+=("$a") ;;
             repo) repos+=("$a") ;;
         esac
     done < "$MANIFEST"
@@ -793,7 +796,9 @@ keep_needed() {
 }
 
 if [ ${#pkgs[@]} -gt 0 ]; then keep_needed; fi
-total=$((${#pkgs[@]} + ${#snaps[@]} + ${#files[@]} + ${#repos[@]}))
+total=$((${#pkgs[@]} + ${#snaps[@]} + ${#files[@]} + ${#dirs[@]} + ${#repos[@]}))
+# What only sudo can remove; the rest is in your home folder.
+root_total=$((${#pkgs[@]} + ${#snaps[@]} + ${#repos[@]}))
 
 remove_pkgs() {
     local p
@@ -833,6 +838,9 @@ remove_software() {
     done
     for file in "${files[@]}"; do
         rm -f -- "$file" && echo "  Removed $file"
+    done
+    for file in "${dirs[@]}"; do
+        rm -rf -- "$file" && echo "  Removed $file" || status=1
     done
     local app label
     for file in "${repos[@]}"; do
@@ -902,7 +910,7 @@ if $INTERACTIVE; then
     trap 'stop_tail; printf "\033[?25h"' EXIT
     width=$(($(term_cols) - 22)); ((width <= 64)) || width=64; ((width >= 30)) || width=30
     software=("${pkgs[@]}" "${snaps[@]}")
-    for file in "${files[@]}"; do software+=("$(short_path "$file")"); done
+    for file in "${files[@]}" "${dirs[@]}"; do software+=("$(short_path "$file")"); done
     for file in "${repos[@]}"; do software+=("$(repo_app "$file" | cut -f2)"); done
 
     review_table() {
@@ -937,7 +945,7 @@ if $INTERACTIVE; then
     printf '  Removing Ondara...\n\n'
     # Ask for the password once, here in the open: putting back the default
     # terminal and browser and removing software both need it.
-    if { ((total)) && ! $KEEP_APPS; } || grep -q $'^alt\t' "$MANIFEST" 2>/dev/null; then
+    if { ((root_total)) && ! $KEEP_APPS; } || grep -q $'^alt\t' "$MANIFEST" 2>/dev/null; then
         command sudo -v -p "  Your password, to remove software and put back system defaults: " ||
             die "sudo didn't accept the password; nothing changed."
         printf '\n'
@@ -993,6 +1001,7 @@ else
     if [ ${#pkgs[@]} -gt 0 ]; then echo "    packages: ${pkgs[*]}"; fi
     if [ ${#snaps[@]} -gt 0 ]; then echo "    snaps:    ${snaps[*]}"; fi
     if [ ${#files[@]} -gt 0 ]; then echo "    files:    ${files[*]}"; fi
+    if [ ${#dirs[@]} -gt 0 ]; then echo "    folders:  ${dirs[*]}"; fi
     if [ ${#repos[@]} -gt 0 ]; then echo "    sources:  ${repos[*]}"; fi
     if [ ${#from_history[@]} -gt 0 ]; then
         echo "  (${from_history[*]}: installed by an install.sh from before it kept a record, as apt's log shows.)"

@@ -77,6 +77,40 @@ install_ghostty() {
     fi
 }
 
+# ---- btop and Neovim from their releases, without sudo ----
+# Static builds from GitHub, into ~/.local/opt with the command in
+# ~/.local/bin (local_install in lib/pkg.sh).
+
+btop_asset() {
+    case "$(uname -m)" in
+        x86_64|aarch64) echo "btop-$(uname -m)-unknown-linux-musl.tar.gz" ;;
+        *) return 1 ;;
+    esac
+}
+
+nvim_asset() {
+    case "$(uname -m)" in
+        x86_64) echo nvim-linux-x86_64.tar.gz ;;
+        aarch64) echo nvim-linux-arm64.tar.gz ;;
+        *) return 1 ;;
+    esac
+}
+
+install_btop_local() {
+    local asset url sum dir="${XDG_DATA_HOME:-$HOME/.local/share}"
+    asset=$(btop_asset) || { echo "btop has no build for $(uname -m)"; return 1; }
+    read -r url sum < <(github_asset aristocratos/btop "$asset") && [ -n "$sum" ] || return 1
+    local_install btop "$url" "$sum" btop=bin/btop || return 1
+    local_desktop_entry btop.desktop "$(sed -e "s|^Exec=.*|Exec=$LOCAL_BIN/btop|" -e "s|^Icon=.*|Icon=$LOCAL_OPT/btop/Img/icon.svg|" "$LOCAL_OPT/btop/btop.desktop")"
+}
+
+install_neovim_local() {
+    local asset url sum
+    asset=$(nvim_asset) || { echo "Neovim has no build for $(uname -m)"; return 1; }
+    read -r url sum < <(github_asset neovim/neovim "$asset") && [ -n "$sum" ] || return 1
+    local_install neovim "$url" "$sum" nvim=bin/nvim
+}
+
 # ---- Starship, from its own installer into ~/.local/bin ----
 install_starship() {
     local had=false
@@ -181,6 +215,10 @@ ubuntu_font_setup() {
 prefer_alternative() {
     local name=$1 pattern=$2 label=$3 query path before mode
     command -v update-alternatives >/dev/null || return 0
+    if [ "$NO_SUDO" != 0 ]; then
+        echo "Left the system-wide $name as it is (no sudo); your own default is set"
+        return 0
+    fi
     if grep -q $'^alt\t'"$name"$'\t' "$MANIFEST" 2>/dev/null; then return 0; fi
     query=$(LC_ALL=C update-alternatives --query "$name" 2>/dev/null || true)
     path=$(awk -v pattern="$pattern" '$1 == "Alternative:" && $2 ~ pattern {print $2; exit}' <<< "$query")

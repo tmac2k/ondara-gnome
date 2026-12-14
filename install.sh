@@ -14,8 +14,12 @@
 # Software that is already here is left as it is. Everything this installs is
 # recorded, and ./uninstall.sh removes exactly that again. The menu starts with
 # what you picked the last time you installed from it.
+# Ondara itself, its themes, fonts and dock never need sudo. Software from the
+# package manager does; without sudo, btop, Neovim and VS Code come from their
+# own releases into ~/.local/opt instead, and the rest is left out.
 #
 # Usage: ./install.sh [--yes | --only LIST] [--skip-apps] [--keep-other-tilers]
+#                     [--no-sudo]
 #   --yes                ask nothing, and install Ondara Core
 #   --only LIST          ask nothing, and install these categories,
 #                        comma-separated: core, browsers, developer,
@@ -23,6 +27,9 @@
 #   --skip-apps          install no software: only the extension, its themes,
 #                        and turning off other tilers
 #   --keep-other-tilers  leave other tiling extensions on
+#   --no-sudo            install only into your home folder, never asking for
+#                        your password (automatic without sudo, or with
+#                        neither a terminal nor sudo that works without one)
 #   --version            print Ondara's version and exit
 set -euo pipefail
 
@@ -42,6 +49,7 @@ ASSUME_YES=0
 ONLY_CATS=""
 SKIP_APPS=0
 KEEP_OTHERS=0
+NO_SUDO_WHY=""
 
 CATS=("Ondara Core" Browsers Developer "Ubuntu Font")
 CAT_KEYS=(core browsers developer ubuntu-font)
@@ -64,14 +72,22 @@ while (($#)); do
             ;;
         --skip-apps) SKIP_APPS=1 ;;
         --keep-other-tilers) KEEP_OTHERS=1 ;;
+        --no-sudo) NO_SUDO=1; NO_SUDO_WHY="--no-sudo" ;;
         --version|-v) echo "$ONDARA_VERSION"; exit 0 ;;
-        -h|--help) sed -n '2,26p' "$ROOT/install.sh" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,33p' "$ROOT/install.sh" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "unknown option: $1 (try --help)" ;;
     esac
     shift
 done
 
 ((EUID != 0)) || die "run this as your own user, not with sudo."
+# Without sudo, or with no terminal to ask for the password in and no sudo
+# that works without it, install only what needs no root.
+if ((NO_SUDO == 0)); then
+    if ! command -v sudo >/dev/null; then NO_SUDO=1; NO_SUDO_WHY="sudo isn't installed"
+    elif [[ ! -t 0 ]] && ! sudo -n true 2>/dev/null; then NO_SUDO=1; NO_SUDO_WHY="no terminal to ask for your password"
+    fi
+fi
 command -v gsettings >/dev/null || die "Ondara is a GNOME Shell extension, and GNOME isn't here (no gsettings)."
 command -v python3 >/dev/null || die "Ondara needs python3."
 ensure_themes || die "Ondara's themes (ondara-themes) aren't here. In a clone, run: git submodule update --init"
@@ -123,6 +139,21 @@ any_on() { local key; for key in "$@"; do ! item_on "$key" || return 0; done; re
 # its category leaves it off, and Advanced can still turn it on. Ghostty, the
 # dock, Starship and Chromium that are here still have setting up to do.
 NODE_OK=0; node_ok && NODE_OK=1
+DOCK_SOURCE=""; dock_present || DOCK_SOURCE=$(dock_source)
+
+# Without sudo: whether an item that isn't here yet can still be set up, all
+# in your home folder.
+home_installable() {
+    case "$1" in
+        ondara|themes|corners|font|ubuntufont|tilers|starship|dock) return 0 ;;
+        ghostty) have_any ghostty ;;
+        chromium) chromium_present ;;
+        btop) btop_asset >/dev/null ;;
+        neovim) nvim_asset >/dev/null ;;
+        vscode) vscode_platform >/dev/null ;;
+        *) return 1 ;;
+    esac
+}
 CONFLICTS="$(conflicts_enabled | tr '\n' ' ')"; CONFLICTS="${CONFLICTS% }"
 for ((i=0; i<N; i++)); do
     present=0 unavailable=""
@@ -153,11 +184,21 @@ for ((i=0; i<N; i++)); do
             ;;
         vscode) vscode_present && present=1 ;;
     esac
+    if ((NO_SUDO && !present)); then
+        if ! home_installable "${ITEM_KEY[i]}"; then present=1 unavailable="needs sudo to install"
+        else
+            case "${ITEM_KEY[i]}" in
+                btop|neovim) ITEM_DETAIL[i]="${ITEM_DETAIL[i]}; from its GitHub release into ~/.local/opt" ;;
+                vscode) ITEM_DETAIL[i]="from Microsoft's .tar.gz into ~/.local/opt; in the theme's colors" ;;
+                starship) command -v starship >/dev/null || ITEM_DETAIL[i]="${ITEM_DETAIL[i]}; from starship.rs into ~/.local/bin" ;;
+            esac
+        fi
+    fi
     if ((present)); then
         ITEM_PRESENT[i]=1
         ITEM_DETAIL[i]="${unavailable:-already installed}"
         # Nothing it could do here, whatever was picked last time.
-        [[ "${ITEM_KEY[i]}" != tilers && "$unavailable" != not\ built* ]] || ITEM_UNAVAILABLE[i]=1
+        [[ "${ITEM_KEY[i]}" != tilers && "$unavailable" != not\ built* && "$unavailable" != needs\ sudo* ]] || ITEM_UNAVAILABLE[i]=1
     fi
 done
 
@@ -165,12 +206,11 @@ done
 # system-wide default.
 needs_root() {
     local i="$1"
-    ((ITEM_ON[i])) || return 1
+    ((ITEM_ON[i] && NO_SUDO == 0)) || return 1
     case "${ITEM_KEY[i]}" in
-        ondara) ((NODE_OK == 0)) ;;
-        themes|font|ubuntufont|corners|tilers) return 1 ;;
+        ondara|themes|font|ubuntufont|corners|tilers) return 1 ;;
         ghostty|chromium) return 0 ;;
-        dock) ! dock_present ;;
+        dock) [[ "$DOCK_SOURCE" == pkg ]] ;;
         *) ((ITEM_PRESENT[i] == 0)) ;;
     esac
 }
@@ -183,7 +223,6 @@ root_reasons() {
     for ((i=0; i<N; i++)); do
         needs_root "$i" || continue
         case "${ITEM_KEY[i]}" in
-            ondara) installs+=("Node.js and npm") ;;
             ghostty) if have_any ghostty; then defaults+=("Ghostty (terminal)"); else installs+=("Ghostty"); fi ;;
             chromium) if chromium_present; then defaults+=("Chromium (browser)"); else installs+=("Chromium"); fi ;;
             dock) installs+=("Dash to Dock") ;;
@@ -205,7 +244,7 @@ set_category() {
         if ((on && ITEM_PRESENT[i] == 0)); then ITEM_ON[i]=1; n=$((n+1)); else ITEM_ON[i]=0; fi
     done
     ((on && n == 0)) || return 0
-    for ((i=0; i<N; i++)); do ((ITEM_CAT[i] != c)) || ITEM_ON[i]=1; done
+    for ((i=0; i<N; i++)); do ((ITEM_CAT[i] != c || ITEM_UNAVAILABLE[i])) || ITEM_ON[i]=1; done
 }
 
 # What you picked the last time you installed from the menu: one "key=1" or
@@ -236,6 +275,7 @@ apply_flags() {
     for ((i=0; i<N; i++)); do
         if ((SKIP_APPS)) && [[ "$APP_KEYS" == *" ${ITEM_KEY[i]} "* ]]; then ITEM_ON[i]=0; fi
         if ((KEEP_OTHERS)) && [[ "${ITEM_KEY[i]}" == tilers ]]; then ITEM_ON[i]=0; fi
+        if ((NO_SUDO && ITEM_UNAVAILABLE[i])); then ITEM_ON[i]=0; fi
     done
 }
 
@@ -253,12 +293,14 @@ category_mark() {
 }
 
 category_detail() {
-    local c="$1" i on=0 total=0 need=0
+    local c="$1" i on=0 total=0 need=0 sudo_only=0
     for ((i=0; i<N; i++)); do
         ((ITEM_CAT[i] == c)) || continue
         total=$((total+1)); ((ITEM_ON[i] == 0)) || on=$((on+1)); ((ITEM_PRESENT[i])) || need=$((need+1))
+        [[ "${ITEM_DETAIL[i]}" != needs\ sudo* ]] || sudo_only=$((sudo_only+1))
     done
     if [[ "$(category_mark "$c")" == - ]]; then printf 'your choice: %s of %s items' "$on" "$total"
+    elif ((need == 0 && sudo_only > 0)); then printf 'needs sudo to install'
     elif ((need == 0)); then printf 'already installed'
     else printf '%s' "${CAT_BLURB[c]}"; fi
 }
@@ -281,6 +323,7 @@ banner() {
     if [[ "${1:-}" == compact ]]; then printf '\n'; else logo; fi
     printf '  %sInstall Ondara %s%s\n\n' "$BOLD" "$ONDARA_VERSION" "$RESET"
     printf '  %sSystem%s    %s\n' "$DIM" "$RESET" "$SYSTEM_LINE"
+    ((NO_SUDO == 0)) || printf '  %sNo sudo%s   %s: installs into your home folder only\n' "$DIM" "$RESET" "$NO_SUDO_WHY"
     printf '  %sSelected%s  %s of %s items' "$DIM" "$RESET" "$(selected_count)" "$N"
     ((CHOICES_LOADED == 0)) || printf '  %s(started from your last picks)%s' "$DIM" "$RESET"
     printf '\n\n'
@@ -369,8 +412,8 @@ draw_advanced() {
 # Turns every item on, or off when all are on already. With a category, only its items.
 toggle_items() {
     local i all=1 c="${1:--1}"
-    for ((i=0; i<N; i++)); do ((c >= 0 && ITEM_CAT[i] != c)) || ((ITEM_ON[i])) || all=0; done
-    for ((i=0; i<N; i++)); do ((c >= 0 && ITEM_CAT[i] != c)) || ITEM_ON[i]=$((1-all)); done
+    for ((i=0; i<N; i++)); do ((c >= 0 && ITEM_CAT[i] != c)) || ((ITEM_ON[i] || ITEM_UNAVAILABLE[i])) || all=0; done
+    for ((i=0; i<N; i++)); do ((c >= 0 && ITEM_CAT[i] != c)) || ((ITEM_UNAVAILABLE[i] && !all)) || ITEM_ON[i]=$((1-all)); done
 }
 
 # Returns 0 to review, 1 to go back to the categories.
@@ -382,7 +425,7 @@ advanced() {
         case "$KEY" in
             up) cursor=$(((cursor+N-1)%N)) ;;
             down) cursor=$(((cursor+1)%N)) ;;
-            space) ITEM_ON[cursor]=$((1-ITEM_ON[cursor])) ;;
+            space) ((ITEM_UNAVAILABLE[cursor] && !ITEM_ON[cursor])) || ITEM_ON[cursor]=$((1-ITEM_ON[cursor])) ;;
             g|G) toggle_items "${ITEM_CAT[cursor]}" ;;
             a|A) toggle_items ;;
             enter) return 0 ;;
@@ -430,25 +473,30 @@ review_fields() {
         # What is here already in a category you picked.
         if ((picked)); then
             for ((i=0; i<N; i++)); do
-                ((ITEM_CAT[i] != c || ITEM_PRESENT[i] == 0)) || [[ "${ITEM_KEY[i]}" == tilers || "${ITEM_DETAIL[i]}" == not\ built* ]] ||
+                ((ITEM_CAT[i] != c || ITEM_PRESENT[i] == 0 || ITEM_UNAVAILABLE[i])) ||
                     { ((ITEM_ON[i])) && [[ "${ITEM_KEY[i]}" == corners ]]; } || present+=("${ITEM_LABEL[i]}")
             done
         fi
     done
     ((${#present[@]} == 0)) || REVIEW_FIELDS+=("Already here${TAB}$(wrap_list "$width" "${present[@]}")"$'\n'"(left as they are)")
     if item_on ondara && ((NODE_OK == 0)); then
-        REVIEW_FIELDS+=("Builds with${TAB}Node.js and npm, installed first from $PM")
+        REVIEW_FIELDS+=("Builds with${TAB}Node.js $NODE_LINE from nodejs.org, into"$'\n'"$(short_path "$NODE_HOME") (only for building)")
+    fi
+    if ((NO_SUDO)); then
+        local sudo_only=()
+        for ((i=0; i<N; i++)); do [[ "${ITEM_DETAIL[i]}" != needs\ sudo* ]] || sudo_only+=("${ITEM_LABEL[i]}"); done
+        ((${#sudo_only[@]} == 0)) || REVIEW_FIELDS+=("Needs sudo${TAB}$(wrap_list "$width" "${sudo_only[@]}")"$'\n'"(left out; ./install.sh with sudo adds them)")
     fi
     ! item_on ghostty || defaults+=("Ghostty (terminal)")
     ! item_on chromium || defaults+=("Chromium (browser)")
     ((${#defaults[@]} == 0)) || REVIEW_FIELDS+=("Defaults${TAB}$(wrap_list "$width" "${defaults[@]}")"$'\n'"(uninstall.sh puts back what you had)")
-    if item_on vscode && [[ "$PM" == apt-get || "$PM" == dnf || "$PM" == zypper ]] && ! pkg_available code; then
+    if item_on vscode && ((NO_SUDO == 0)) && [[ "$PM" == apt-get || "$PM" == dnf || "$PM" == zypper ]] && ! pkg_available code; then
         REVIEW_FIELDS+=("Adds${TAB}Microsoft's package source for VS Code")
     fi
-    if item_on ghostty && [[ "$PM" == dnf ]] && ! have_any ghostty && ! pkg_available ghostty; then
+    if item_on ghostty && ((NO_SUDO == 0)) && [[ "$PM" == dnf ]] && ! have_any ghostty && ! pkg_available ghostty; then
         REVIEW_FIELDS+=("Adds${TAB}the scottames/ghostty COPR, for Ghostty")
     fi
-    if item_on chrome && [[ "$PM" != pacman ]]; then
+    if item_on chrome && ((NO_SUDO == 0)) && [[ "$PM" != pacman ]]; then
         REVIEW_FIELDS+=("Adds${TAB}Google's package source, with Chrome")
     fi
     if item_on tilers; then
@@ -502,13 +550,20 @@ labels_of() {
 install_selected() {
     local key pkgs=() fallback
     if item_on ondara; then
-        if ((NODE_OK == 0)); then run "Node.js and npm, to build Ondara" install_node || true; fi
+        if ((NODE_OK == 0)); then run "Node.js $NODE_LINE from nodejs.org, to build Ondara" install_node || true; fi
         if run "Building Ondara" build_ondara; then
             run "Installing Ondara $ONDARA_VERSION" install_ondara || true
         fi
     fi
+    # Without sudo, what can come from its own release, into your home folder.
+    if ((NO_SUDO)); then
+        if item_on btop && ! item_present btop; then run "btop, from GitHub into ~/.local/opt" install_btop_local || true; fi
+        if item_on neovim && ! item_present neovim; then run "Neovim, from GitHub into ~/.local/opt" install_neovim_local || true; fi
+        if item_on starship && ! command -v starship >/dev/null; then run "Starship, from starship.rs into ~/.local/bin" install_starship || true; fi
+    fi
     # Distribution packages in one go; whatever this system doesn't package has its own step.
     for key in btop htop starship ghostty chromium git vim neovim; do
+        ((NO_SUDO == 0)) || break
         if item_on "$key" && ! item_present "$key"; then
             case "$key" in
                 ghostty) have_any ghostty || pkgs+=("$key") ;;
@@ -529,8 +584,11 @@ install_selected() {
             esac
         done
     fi
-    if item_on chrome && ! item_present chrome; then run "Google Chrome" install_chrome || true; fi
-    if item_on vscode && ! item_present vscode; then run "Visual Studio Code" install_vscode || true; fi
+    if ((NO_SUDO == 0)) && item_on chrome && ! item_present chrome; then run "Google Chrome" install_chrome || true; fi
+    if item_on vscode && ! item_present vscode; then
+        if ((NO_SUDO)); then run "Visual Studio Code, from Microsoft into ~/.local/opt" install_vscode_local || true
+        else run "Visual Studio Code" install_vscode || true; fi
+    fi
     if item_on font && ! font_present; then run "JetBrainsMono Nerd Font" install_font || true; fi
     # After the font, which Ghostty's config names.
     ! item_on ghostty || run "Ghostty as the default terminal" ghostty_setup || true
@@ -629,10 +687,9 @@ if any_needs_root; then
             printf '\n'
         done < <(root_reasons)
         printf '\n'
-        command sudo -v -p "  Your password: " || die "sudo didn't accept the password; nothing changed."
+        command sudo -v -p "  Your password: " ||
+            die "sudo didn't accept the password; nothing changed. ./install.sh --no-sudo installs what needs no password."
         printf '\n'
-    elif ! command sudo -n true 2>/dev/null; then
-        printf '  %sNo terminal to ask for your password: steps that need root will fail.%s\n\n' "$YELLOW" "$RESET"
     fi
     ( while kill -0 "$$" 2>/dev/null; do command sudo -n -v 2>/dev/null; sleep 50; done ) >/dev/null 2>&1 &
     SUDO_KEEPALIVE=$!
