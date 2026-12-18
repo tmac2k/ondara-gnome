@@ -141,7 +141,7 @@ function importItems(ctx: MenuContext): MenuItem[] {
     const installed = new Set(t.imported.map(p => p.id));
     const busy = t.busy;
     const items: MenuItem[] = [
-        category(Categories.importThemes, 'Import Omarchy Themes', 'folder-download-symbolic', 6, Categories.appearance,
+        category(Categories.importThemes, 'Import Omarchy Themes', 'folder-download-symbolic', 7, Categories.appearance,
             ['omarchy', 'import', 'download', 'install', 'themes', 'community']),
         category(Categories.importOfficial, 'Official Themes', 'starred-symbolic', 3, Categories.importThemes,
             ['omarchy', 'official']),
@@ -232,7 +232,7 @@ function uninstallItems(ctx: MenuContext): MenuItem[] {
     if (imported.length === 0 && !collection)
         return [];
     const items: MenuItem[] = [
-        category(Categories.uninstallThemes, 'Uninstall Themes', 'user-trash-symbolic', 7, Categories.appearance,
+        category(Categories.uninstallThemes, 'Uninstall Themes', 'user-trash-symbolic', 8, Categories.appearance,
             ['uninstall', 'remove', 'delete', 'omarchy', 'themes']),
     ];
     if (collection) {
@@ -322,7 +322,26 @@ function dockItems(ctx: MenuContext): MenuItem[] {
         run: () => ctx.dock.setTransparency(value),
     }));
     items.push(...dockIconItems(ctx));
+    items.push(dockTintItem(ctx));
     return items;
+}
+
+/** Appearance › Theme-Colored Dock Icons: on or off. */
+function dockTintItem(ctx: MenuContext): MenuItem {
+    const on = ctx.settings.config.tintDockIcons;
+    return {
+        id: 'look:tint-dock-icons',
+        title: 'Theme-Colored Dock Icons',
+        subtitle: "Redraw the dock's icons in shades of the theme's accent",
+        kind: 'action',
+        parent: Categories.appearance,
+        order: 6,
+        icon: 'applications-graphics-symbolic',
+        keywords: ['dock', 'icon', 'tint', 'color', 'colour', 'accent', 'monochrome', 'dash'],
+        hint: on ? 'On' : 'Off',
+        keepOpen: true,
+        run: () => ctx.settings.gsettings.set_boolean('tint-dock-icons', !on),
+    };
 }
 
 /** Appearance › Dock Icon Size: the icons' size in pixels. */

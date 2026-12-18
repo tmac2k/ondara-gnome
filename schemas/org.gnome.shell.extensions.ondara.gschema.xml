@@ -163,7 +163,7 @@
       <description>The row of dots GNOME shows in the middle of the screen on every workspace switch. The slide animation and top-bar workspace indicator are unaffected.</description>
     </key>
     <key name="tint-dock-icons" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Recolor the dock's icons in the theme's accent</summary>
       <description>Each app icon in the dock and the overview's dash is redrawn in shades of the chosen theme's accent color. Needs a theme to be chosen.</description>
     </key>
