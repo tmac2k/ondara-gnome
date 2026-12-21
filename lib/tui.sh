@@ -178,6 +178,7 @@ step_result() {
     if ((status == 0)); then printf '  %s✓%s %s\n' "$CYAN" "$RESET" "$label"; return 0; fi
     printf '  %s✗%s %s\n' "$RED" "$RESET" "$label"
     tail -c "+$((STEP_START+1))" "$STEP_LOG" | grep -v '^ *$\|^== ' | tail -n 6 | while IFS= read -r line; do
+        line="${line//$'\r'/}"; line="${line//$ESC/}"
         printf '      %s%s%s\n' "$DIM" "$line" "$RESET"
     done
 }
@@ -201,5 +202,5 @@ step() {
 # A step that prints a line starting with "TODO: " puts the rest of it under
 # "Still needs you" in the summary. These are the last step's, one per line.
 step_todos() {
-    tail -c "+$((STEP_START+1))" "$STEP_LOG" | sed -n 's/^TODO: //p'
+    tail -c "+$((STEP_START+1))" "$STEP_LOG" | tr -d '\033\r' | sed -n 's/^TODO: //p'
 }

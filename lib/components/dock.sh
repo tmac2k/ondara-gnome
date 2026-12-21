@@ -68,6 +68,7 @@ install_dock_ego() {
     tmp=$(mktemp -d) || return 1
     if download "https://extensions.gnome.org/extension-info/?uuid=$DOCK_UUID&shell_version=$shell" "$tmp/info.json" &&
         url=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["download_url"])' "$tmp/info.json" 2>/dev/null) &&
+        [[ "$url" == /[!/]* ]] &&   # a path on extensions.gnome.org, not another host
         echo "Downloading Dash to Dock for GNOME $shell from extensions.gnome.org" &&
         download "https://extensions.gnome.org$url" "$tmp/dock.zip" &&
         gnome-extensions install --force "$tmp/dock.zip"; then

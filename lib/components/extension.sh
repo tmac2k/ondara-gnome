@@ -11,11 +11,13 @@ DEST="$EXT_ROOT/$UUID"
 DATA_ROOTS=("${XDG_DATA_HOME:-$HOME/.local/share}" /usr/local/share /usr/share)
 
 # ---- Node.js (only needed to compile the TypeScript sources) ----
-# When there is no Node.js 18 or newer, the latest Node.js 22 from nodejs.org
-# goes in ~/.cache/ondara/node, after checking its SHA-256. It is only for
-# building: nothing else uses it, it isn't on your PATH, and it needs no sudo.
+# When there is no Node.js 18 or newer, Node.js 22 from nodejs.org goes in
+# ~/.cache/ondara/node, after checking it against the SHA-256 pinned here (from
+# that release's SHASUMS256.txt). It is only for building: nothing else uses
+# it, it isn't on your PATH, and it needs no sudo.
 
 NODE_LINE=22
+NODE_VERSION=22.24.0
 NODE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}/ondara/node"
 if [ -x "$NODE_HOME/bin/node" ]; then export PATH="$NODE_HOME/bin:$PATH"; fi
 
@@ -35,17 +37,24 @@ node_arch() {
     esac
 }
 
+# The SHA-256 of node-v$NODE_VERSION-linux-<arch>.tar.gz.
+node_sha256() {
+    case "$1" in
+        x64) echo 041b90ba23e6cdf953295aa9eb437e4eba1e161eb492d52b63c1860ae428a463 ;;
+        arm64) echo c43161714546e5d65752727747aa2cec49248b03429bc26d406a8c1b097cee85 ;;
+        armv7l) echo 3346a150f211a3213997c5c7343d025fb530323974a9e12c904cbf15d57e5d2e ;;
+        ppc64le) echo 85b8f0e7759489f1ad0c8cfb450bb6d3758c4da097894e3f6af89a8fef3c0eb9 ;;
+        s390x) echo 764eb5c7bb56174674cc8a304edabad7a4fc933aa2701efafb7f42a8ef04a88a ;;
+        *) return 1 ;;
+    esac
+}
+
 install_node() {
-    local arch base sums file sum
-    arch=$(node_arch) || { echo "TODO: nodejs.org has no Node.js for $(uname -m): install Node.js 18 or newer, then run install.sh again."; return 1; }
-    base="https://nodejs.org/dist/latest-v$NODE_LINE.x"
-    sums=$(mktemp) || return 1
-    download "$base/SHASUMS256.txt" "$sums" || { rm -f "$sums"; return 1; }
-    read -r sum file < <(grep -E "  node-v[0-9.]+-linux-$arch\.tar\.gz\$" "$sums")
-    rm -f "$sums"
-    [ -n "$file" ] || { echo "No Node.js $NODE_LINE for linux-$arch on nodejs.org"; return 1; }
+    local arch sum
+    arch=$(node_arch) && sum=$(node_sha256 "$arch") ||
+        { echo "TODO: nodejs.org has no Node.js for $(uname -m): install Node.js 18 or newer, then run install.sh again."; return 1; }
     mkdir -p "$(dirname "$NODE_HOME")" || return 1
-    unpack_release "$NODE_HOME" "$base/$file" "$sum" || return 1
+    unpack_release "$NODE_HOME" "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-$arch.tar.gz" "$sum" || return 1
     export PATH="$NODE_HOME/bin:$PATH"
     node_ok || { echo "Node.js from nodejs.org doesn't run here"; return 1; }
     echo "Node.js $(node --version) is in $(short_path "$NODE_HOME"), for building Ondara"
@@ -56,7 +65,8 @@ install_node() {
 build_ondara() {
     if [ ! -d node_modules ]; then
         echo "Installing build dependencies (npm ci)..."
-        npm ci --no-audit --no-fund || return 1
+        # No package's install script: the build only needs the TypeScript compiler.
+        npm ci --ignore-scripts --no-audit --no-fund || return 1
     fi
     scripts/build.sh
 }

@@ -6,7 +6,7 @@
 # Each install_* or *_setup function is one installer step: it prints to the
 # log and returns its own failures (see step in lib/tui.sh).
 
-# Starship's installer puts it in ~/.local/bin; let this run find it too.
+# Starship from its release goes in ~/.local/bin; let this run find it too.
 export PATH="$HOME/.local/bin:$PATH"
 
 # The distribution package for an item, when it has one. vim is vim-enhanced on Fedora.
@@ -33,9 +33,9 @@ install_packages() {
 
 # ---- Ghostty ----
 # Debian and Ubuntu don't package Ghostty. ghostty.org points them at the
-# community .deb builds from mkasberg/ghostty-ubuntu, whose installer picks the
-# build for this release and architecture. It downloads into the current
-# directory, so it runs from a temporary one. Fedora doesn't package it
+# community .deb builds from mkasberg/ghostty-ubuntu. The build for this
+# release and architecture comes from the release pinned here, and is checked
+# against its SHA-256 before apt installs it. Fedora doesn't package it
 # either; ghostty.org points it at the scottames/ghostty COPR, added here as
 # the same file "dnf copr enable" writes and recorded, so uninstall.sh removes
 # it with Ghostty. Elsewhere, the Ghostty snap.
@@ -48,14 +48,57 @@ ghostty_copr_repo() {
     pkg_refresh
 }
 
+GHOSTTY_DEB_URL=https://github.com/mkasberg/ghostty-ubuntu/releases/download
+
+# The release the .deb builds are named for: an Ubuntu version (24.04) or a
+# Debian codename (trixie), also for the distributions built on them.
+ghostty_deb_release() (
+    . /etc/os-release 2>/dev/null || exit 1
+    case "${ID:-}" in
+        debian) release=${VERSION_CODENAME:-} ;;
+        ubuntu|pop|tuxedo|neon) release=${VERSION_ID:-} ;;
+        linuxmint|zorin)
+            case "${DEBIAN_CODENAME:-}:${UBUNTU_CODENAME:-}" in
+                trixie:*) release=trixie ;;
+                *:stonking) release=26.10 ;;
+                *:resolute) release=26.04 ;;
+                *:noble) release=24.04 ;;
+                *) release="" ;;
+            esac ;;
+        *) release=${UBUNTU_VERSION_ID:-} ;;
+    esac
+    case "$release" in 24.04|26.04|26.10|trixie|forky) echo "$release" ;; *) exit 1 ;; esac
+)
+
+# The pinned build for <architecture>_<release>, as "<tag> <version> <sha256>".
+# Ubuntu 24.04 stays on Ghostty 1.3.1, the last one built for it.
+ghostty_deb_pin() {
+    case "$1" in
+        amd64_26.04) echo "1.4.0-0-ppa2 1.4.0-0.ppa2 2d70bf419494362dffb6463d8ff3ab76c3fd1b0e247ea9b0b0aeda5c2fa4c681" ;;
+        amd64_26.10) echo "1.4.0-0-ppa2 1.4.0-0.ppa2 7c60f2124ddcae87f7f7d84cfb8e47c0229c7a636c589d00a4136d556f5fb3c9" ;;
+        amd64_forky) echo "1.4.0-0-ppa2 1.4.0-0.ppa2 9c6bc8ec8e18ffe599538d08e41e9e1eb8227bc2044ea0cb1dfb238a7f375450" ;;
+        amd64_trixie) echo "1.4.0-0-ppa2 1.4.0-0.ppa2 82cae2f554a6a666ac9a79095f32d1e9f100a000aa4ba5d45cfea22e1e16c2b6" ;;
+        arm64_26.04) echo "1.4.0-0-ppa2 1.4.0-0.ppa2 17c15d4ab6b0d46a84d333609038d1aca59d60a6196027e165f8f66764979922" ;;
+        arm64_26.10) echo "1.4.0-0-ppa2 1.4.0-0.ppa2 e9465d6b11f17a0e3e5251c0ce77a146a6b69c69a4488db902d1c6b1e7d4a555" ;;
+        arm64_forky) echo "1.4.0-0-ppa2 1.4.0-0.ppa2 d8ab1de68dd75f90d71c65758683d3f504737050979acffe5b36f058c3e726f1" ;;
+        arm64_trixie) echo "1.4.0-0-ppa2 1.4.0-0.ppa2 ceaf126fb1714427e910dddb2a5bc4062128415092da7b0a50cd7610d04e8ec3" ;;
+        amd64_24.04) echo "1.3.1-0-ppa2 1.3.1-0.ppa2 478d440153ef544426418efc7d6d8901715359f452c46be29071901a94b8cd47" ;;
+        arm64_24.04) echo "1.3.1-0-ppa2 1.3.1-0.ppa2 91063815b6ce3d834d59714b4ad0310f744448b6716836d035b3d331d1923363" ;;
+        *) return 1 ;;
+    esac
+}
+
 install_ghostty_deb() {
-    local tmp status=0
+    local arch release tag version sum file tmp status=1
+    arch=$(dpkg --print-architecture) && release=$(ghostty_deb_release) &&
+        read -r tag version sum < <(ghostty_deb_pin "${arch}_$release") && [ -n "$sum" ] ||
+        { echo "No pinned Ghostty .deb for this system"; return 1; }
+    file="ghostty_${version}_${arch}_$release.deb"
     tmp=$(mktemp -d) || return 1
-    (
-        cd "$tmp" &&
-        download https://raw.githubusercontent.com/mkasberg/ghostty-ubuntu/HEAD/install.sh install-ghostty.sh &&
-        bash install-ghostty.sh
-    ) || status=$?
+    chmod 755 "$tmp"   # apt reads local .debs as its unprivileged _apt user
+    echo "Downloading $GHOSTTY_DEB_URL/$tag/$file"
+    download "$GHOSTTY_DEB_URL/$tag/$file" "$tmp/$file" && sha256_ok "$sum" "$tmp/$file" &&
+        pkg_install "$tmp/$file" && status=0
     rm -rf "$tmp"
     return $status
 }
@@ -78,49 +121,69 @@ install_ghostty() {
 }
 
 # ---- btop and Neovim from their releases, without sudo ----
-# Static builds from GitHub, into ~/.local/opt with the command in
-# ~/.local/bin (local_install in lib/pkg.sh).
+# Static builds from the GitHub releases pinned here, each checked against its
+# SHA-256, into ~/.local/opt with the command in ~/.local/bin (local_install
+# in lib/pkg.sh).
+BTOP_VERSION=1.4.8
+NVIM_VERSION=0.13.0
 
+# This machine's build, as "<file> <sha256>".
 btop_asset() {
     case "$(uname -m)" in
-        x86_64|aarch64) echo "btop-$(uname -m)-unknown-linux-musl.tar.gz" ;;
+        x86_64) echo "btop-x86_64-unknown-linux-musl.tar.gz af589cf82cc9ea9c29ce050b9239a13bef2d1492256d476156e1054a42ce89ad" ;;
+        aarch64) echo "btop-aarch64-unknown-linux-musl.tar.gz 95328e26ab08f42033af26628e2d169206a5a420f35669ce17459ef85114c14c" ;;
         *) return 1 ;;
     esac
 }
 
 nvim_asset() {
     case "$(uname -m)" in
-        x86_64) echo nvim-linux-x86_64.tar.gz ;;
-        aarch64) echo nvim-linux-arm64.tar.gz ;;
+        x86_64) echo "nvim-linux-x86_64.tar.gz c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0" ;;
+        aarch64) echo "nvim-linux-arm64.tar.gz 2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8" ;;
         *) return 1 ;;
     esac
 }
 
 install_btop_local() {
-    local asset url sum dir="${XDG_DATA_HOME:-$HOME/.local/share}"
-    asset=$(btop_asset) || { echo "btop has no build for $(uname -m)"; return 1; }
-    read -r url sum < <(github_asset aristocratos/btop "$asset") && [ -n "$sum" ] || return 1
-    local_install btop "$url" "$sum" btop=bin/btop || return 1
+    local asset sum
+    read -r asset sum < <(btop_asset) && [ -n "$sum" ] || { echo "btop has no build for $(uname -m)"; return 1; }
+    local_install btop "https://github.com/aristocratos/btop/releases/download/v$BTOP_VERSION/$asset" "$sum" btop=bin/btop || return 1
     local_desktop_entry btop.desktop "$(sed -e "s|^Exec=.*|Exec=$LOCAL_BIN/btop|" -e "s|^Icon=.*|Icon=$LOCAL_OPT/btop/Img/icon.svg|" "$LOCAL_OPT/btop/btop.desktop")"
 }
 
 install_neovim_local() {
-    local asset url sum
-    asset=$(nvim_asset) || { echo "Neovim has no build for $(uname -m)"; return 1; }
-    read -r url sum < <(github_asset neovim/neovim "$asset") && [ -n "$sum" ] || return 1
-    local_install neovim "$url" "$sum" nvim=bin/nvim
+    local asset sum
+    read -r asset sum < <(nvim_asset) && [ -n "$sum" ] || { echo "Neovim has no build for $(uname -m)"; return 1; }
+    local_install neovim "https://github.com/neovim/neovim/releases/download/v$NVIM_VERSION/$asset" "$sum" nvim=bin/nvim
 }
 
-# ---- Starship, from its own installer into ~/.local/bin ----
+# ---- Starship, from its release into ~/.local/bin ----
+# The static build from the GitHub release pinned here, checked against its SHA-256.
+STARSHIP_VERSION=1.28.1
+
+# This machine's build, as "<target> <sha256>".
+starship_asset() {
+    case "$(uname -m)" in
+        x86_64) echo "x86_64-unknown-linux-musl e37c84a07c3ed34da273934c2474380ddac1f1c67a6593051e8a938b04e3e168" ;;
+        aarch64) echo "aarch64-unknown-linux-musl d75976c3c9dc52da148657e7615ac04f7aa93ae0c87e5c67cd938e252812bdb4" ;;
+        armv7l) echo "arm-unknown-linux-musleabihf 560a789306e9c4bd8846755c0e4f6a01b0aecfcf55026b1ccd17da1bdc30d5b1" ;;
+        *) return 1 ;;
+    esac
+}
+
 install_starship() {
-    local had=false
-    [ -e "$HOME/.local/bin/starship" ] && had=true
-    mkdir -p "$HOME/.local/bin"
-    download https://starship.rs/install.sh "$HOME/.local/bin/.starship-install.sh" || return 1
-    sh "$HOME/.local/bin/.starship-install.sh" -y -b "$HOME/.local/bin"
-    local status=$?
-    rm -f "$HOME/.local/bin/.starship-install.sh"
-    if ! $had && [ -x "$HOME/.local/bin/starship" ]; then record file "$HOME/.local/bin/starship"; fi
+    local target sum url tmp had=false status=1 bin="$HOME/.local/bin/starship"
+    read -r target sum < <(starship_asset) && [ -n "$sum" ] ||
+        { echo "TODO: Starship has no pinned build for $(uname -m): install it from https://starship.rs"; return 1; }
+    [ -e "$bin" ] && had=true
+    url="https://github.com/starship/starship/releases/download/v$STARSHIP_VERSION/starship-$target.tar.gz"
+    tmp=$(mktemp -d) || return 1
+    echo "Downloading $url"
+    download "$url" "$tmp/starship.tar.gz" && sha256_ok "$sum" "$tmp/starship.tar.gz" &&
+        tar -xzf "$tmp/starship.tar.gz" -C "$tmp" starship && mkdir -p "$HOME/.local/bin" &&
+        install -m 755 "$tmp/starship" "$bin" && status=0
+    rm -rf "$tmp"
+    if [ $status -eq 0 ] && ! $had; then record file "$bin"; fi
     return $status
 }
 

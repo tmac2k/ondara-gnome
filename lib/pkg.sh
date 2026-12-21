@@ -148,10 +148,18 @@ have_any() {
     return 1
 }
 
+# Over https only, redirects included.
 download() {
-    if command -v curl >/dev/null; then curl -fsSL -o "$2" "$1"
+    case "$1" in https://*) ;; *) echo "Not an https URL: $1" >&2; return 1 ;; esac
+    if command -v curl >/dev/null; then curl -fsSL --proto '=https' --proto-redir '=https' -o "$2" "$1"
     elif command -v wget >/dev/null; then wget -qO "$2" "$1"
-    else python3 -c 'import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])' "$1" "$2"
+    else python3 - "$1" "$2" <<'PY'
+import shutil, sys, urllib.request
+with urllib.request.urlopen(sys.argv[1], timeout=120) as response, open(sys.argv[2], "wb") as out:
+    if not response.url.startswith("https://"):
+        sys.exit("Redirected away from https: " + response.url)
+    shutil.copyfileobj(response, out)
+PY
     fi
 }
 
@@ -168,26 +176,6 @@ sha256_ok() {
     if command -v sha256sum >/dev/null; then got=$(sha256sum "$file" | cut -d' ' -f1)
     else got=$(python3 -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$file"); fi
     [ "$got" = "$sum" ] || { echo "The download's SHA-256 is $got, not $sum: left it out"; return 1; }
-}
-
-# The download URL and SHA-256 of a GitHub release's asset, as "<url> <sha256>".
-#   github_asset <owner/repo> <asset name>
-github_asset() {
-    local json
-    json=$(mktemp) || return 1
-    download "https://api.github.com/repos/$1/releases/latest" "$json" || { rm -f "$json"; return 1; }
-    python3 - "$json" "$2" <<'PY'
-import json, sys
-release = json.load(open(sys.argv[1]))
-for asset in release.get("assets", []):
-    if asset["name"] == sys.argv[2] and asset.get("digest", "").startswith("sha256:"):
-        print(asset["browser_download_url"], asset["digest"].removeprefix("sha256:"))
-        sys.exit(0)
-sys.exit(f"No {sys.argv[2]} with a SHA-256 in the latest release")
-PY
-    local status=$?
-    rm -f "$json"
-    return $status
 }
 
 # Unpack a .tar.gz into <dest> after checking its SHA-256: the folder it holds

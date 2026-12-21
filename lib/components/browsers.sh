@@ -21,6 +21,15 @@ install_chromium() {
     fi
 }
 
+# Whether an .rpm file carries a signature from a key rpm trusts.
+rpm_signed() {
+    local out
+    out=$(LC_ALL=C rpmkeys --checksig "$1" 2>&1) && [[ "$out" == *"signatures OK"* ]] && return 0
+    echo "The signature of $(basename "$1") doesn't check out: left it out"
+    echo "$out"
+    return 1
+}
+
 install_chrome() {
     local tmp status=1 new
     chrome_supported || { echo "Google Chrome is only built for x86_64"; return 1; }
@@ -36,10 +45,12 @@ install_chrome() {
             download https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb "$tmp/google-chrome.deb" &&
                 pkg_install "$tmp/google-chrome.deb" && status=0 ;;
         dnf|zypper)
-            # Trust Google's signing key first so the package's signature is checked.
+            # Trust Google's signing key, then check the package's signature against it:
+            # dnf and zypper don't check a local file's themselves.
             download https://dl.google.com/linux/linux_signing_key.pub "$tmp/google.pub" &&
                 sudo rpm --import "$tmp/google.pub" &&
                 download https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm "$tmp/google-chrome.rpm" &&
+                rpm_signed "$tmp/google-chrome.rpm" &&
                 pkg_install "$tmp/google-chrome.rpm" && status=0 ;;
         *) echo "No supported package manager for Google Chrome" ;;
     esac

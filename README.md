@@ -369,7 +369,7 @@ the first install there.
 What each part does:
 
 - **Ondara** is built here from the TypeScript sources with Node.js 18+. If
-  that's missing, the installer downloads the latest Node.js 22 from
+  that's missing, the installer downloads a pinned Node.js 22 from
   nodejs.org into `~/.cache/ondara/node` after checking its SHA-256, and uses
   it only for the build: it isn't put on your `PATH`, and it needs no sudo. The
   installed extension doesn't use Node.

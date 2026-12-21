@@ -190,7 +190,7 @@ for ((i=0; i<N; i++)); do
             case "${ITEM_KEY[i]}" in
                 btop|neovim) ITEM_DETAIL[i]="${ITEM_DETAIL[i]}; from its GitHub release into ~/.local/opt" ;;
                 vscode) ITEM_DETAIL[i]="from Microsoft's .tar.gz into ~/.local/opt; in the theme's colors" ;;
-                starship) command -v starship >/dev/null || ITEM_DETAIL[i]="${ITEM_DETAIL[i]}; from starship.rs into ~/.local/bin" ;;
+                starship) command -v starship >/dev/null || ITEM_DETAIL[i]="${ITEM_DETAIL[i]}; from its GitHub release into ~/.local/bin" ;;
             esac
         fi
     fi
@@ -559,7 +559,7 @@ install_selected() {
     if ((NO_SUDO)); then
         if item_on btop && ! item_present btop; then run "btop, from GitHub into ~/.local/opt" install_btop_local || true; fi
         if item_on neovim && ! item_present neovim; then run "Neovim, from GitHub into ~/.local/opt" install_neovim_local || true; fi
-        if item_on starship && ! command -v starship >/dev/null; then run "Starship, from starship.rs into ~/.local/bin" install_starship || true; fi
+        if item_on starship && ! command -v starship >/dev/null; then run "Starship, from GitHub into ~/.local/bin" install_starship || true; fi
     fi
     # Distribution packages in one go; whatever this system doesn't package has its own step.
     for key in btop htop starship ghostty chromium git vim neovim; do
@@ -578,7 +578,7 @@ install_selected() {
         for fallback in ${PKG_FALLBACK[@]+"${PKG_FALLBACK[@]}"}; do
             case "$fallback" in
                 ghostty) run "Ghostty, from $(case "$PM" in apt-get) echo "the ghostty-ubuntu .deb" ;; dnf) echo "the scottames/ghostty COPR" ;; *) echo "its snap" ;; esac)" install_ghostty || true ;;
-                starship) run "Starship, from starship.rs into ~/.local/bin" install_starship || true ;;
+                starship) run "Starship, from GitHub into ~/.local/bin" install_starship || true ;;
                 chromium) run "Chromium, from its snap" install_chromium || true ;;
                 *) failed+=("$(labels_of "$fallback") (no package for it here)") ;;
             esac
