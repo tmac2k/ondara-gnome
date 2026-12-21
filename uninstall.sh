@@ -190,6 +190,10 @@ for root in (EXT / "app-themes", repo / "build/app-themes", STATE / "imported-ap
             colors = dict(line.split("=", 1) for line in read(folder / "ptyxis.palette").splitlines() if "=" in line)
             themes.append((read(folder / "label"), [colors.get(f"Color{i}", "").lower() for i in range(16)]))
 labels = {label for label, _ in themes}
+# Ptyxis palettes are named for the theme's id; older versions named them for its label.
+palettes = {"ondara-" + folder.name for root in (EXT / "app-themes", repo / "build/app-themes", STATE / "imported-app-theme")
+            for folder in (root.iterdir() if root.is_dir() else ()) if re.fullmatch(r"[a-z0-9-]+", folder.name)}
+palettes |= {label for label in labels if label and "/" not in label and "\\" not in label and not label.startswith(".")}
 
 # What Ondara changed, with what each setting held before: apply.py and install.sh
 # write originals.json, the extension originals-shell.json.
@@ -436,12 +440,12 @@ for version in ("gtk-4.0", "gtk-3.0"):
             remove_if_empty(css.parent)
 
 # Ptyxis
-for label in sorted(labels):
-    remove(DATA / "org.gnome.Ptyxis/palettes" / (label + ".palette"))
+for name in sorted(palettes):
+    remove(DATA / "org.gnome.Ptyxis/palettes" / (name + ".palette"))
 profile = value(out("gsettings", "get", "org.gnome.Ptyxis", "default-profile-uuid"))
 if profile:
     profile = f"org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profiles/{profile}/"
-    if value(out("gsettings", "get", profile, "palette")) in labels and not any(
+    if value(out("gsettings", "get", profile, "palette")) in palettes and not any(
             t.endswith("/palette") and t.startswith("/org/gnome/Ptyxis/") for t in remembered_dconf):
         step("Reset Ptyxis's palette", lambda: call("gsettings", "reset", profile, "palette"))
 
@@ -592,7 +596,7 @@ else:
         collection = {}
     for theme, names in (collection.get("wallpapers") or {}).items() if isinstance(collection, dict) else ():
         for name in names if isinstance(names, list) else ():
-            if not (re.match(r"^[a-z0-9][a-z0-9-]*$", str(theme)) and isinstance(name, str)
+            if not (re.fullmatch(r"[a-z0-9][a-z0-9-]*", str(theme)) and isinstance(name, str)
                     and "/" not in name and not name.startswith(".")):
                 continue
             f = backgrounds / theme / name
@@ -667,10 +671,12 @@ still_installed() {
         file) [[ "$a" == "$HOME"/* ]] && { [ -f "$a" ] || [ -L "$a" ]; } ;;
         # An app from its release, or an extension from extensions.gnome.org.
         dir) [[ "$a" == "$HOME"/?*/?* ]] && [ -d "$a" ] && [ ! -L "$a" ] ;;
-        # A package source (or its key) install.sh added: only where those live.
+        # A package source (or its key) install.sh added: only the files it writes.
         repo)
             case "$a" in
-                /etc/apt/sources.list.d/*|/etc/yum.repos.d/*|/etc/zypp/repos.d/*|/usr/share/keyrings/*) [ -e "$a" ] ;;
+                /etc/apt/sources.list.d/vscode.sources|/usr/share/keyrings/ondara-microsoft-vscode.asc) [ -e "$a" ] ;;
+                /etc/yum.repos.d/vscode.repo|/etc/zypp/repos.d/vscode.repo) [ -e "$a" ] ;;
+                /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:scottames:ghostty.repo) [ -e "$a" ] ;;
                 *) return 1 ;;
             esac ;;
         *) return 1 ;;

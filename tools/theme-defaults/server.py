@@ -35,6 +35,8 @@ IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
 THUMB_WIDTH = 480
 LINE = re.compile(r'^\s*([a-z][a-z0-9_]*)\s*=\s*"([^"]*)"')
 WALLPAPER_LINE = re.compile(r'^\s*wallpaper\s*=')
+# A theme is a folder name in themes/, never a path.
+THEME = re.compile(r"[a-z0-9][a-z0-9-]*")
 
 try:
     from PIL import Image
@@ -91,11 +93,15 @@ def theme_list() -> list[dict]:
 
 
 def set_wallpaper(theme: str, wallpaper: str | None) -> None:
+    if not isinstance(theme, str) or not THEME.fullmatch(theme):
+        raise ValueError("no such theme")
     colors = THEMES / theme / "colors.toml"
     if not colors.is_file():
         raise ValueError(f"no theme {theme}")
-    if wallpaper is not None and wallpaper not in backgrounds(theme):
+    if wallpaper is not None and (not isinstance(wallpaper, str) or wallpaper not in backgrounds(theme)):
         raise ValueError(f"{wallpaper} is not in {theme}/backgrounds/")
+    if wallpaper and not re.fullmatch(r'[^"\\\x00-\x1f]+', wallpaper):
+        raise ValueError(f"{wallpaper!r} can't be written in colors.toml")
     with write_lock:
         lines = colors.read_text().splitlines(keepends=True)
         new = f'wallpaper = "{wallpaper}"\n' if wallpaper else None
@@ -152,6 +158,8 @@ def mime(path: Path) -> str:
 
 
 def image_path(theme: str, name: str) -> Path:
+    if not THEME.fullmatch(theme):
+        raise FileNotFoundError(theme)
     path = (THEMES / theme / "backgrounds" / name).resolve()
     if path.parent != (THEMES / theme / "backgrounds").resolve() or not path.is_file():
         raise FileNotFoundError(name)
@@ -173,7 +181,19 @@ class Handler(BaseHTTPRequestHandler):
     def json(self, data, status=HTTPStatus.OK):
         self.send(json.dumps(data).encode(), "application/json", status)
 
+    def local(self) -> bool:
+        """Whether the request is this page talking to this server: not another
+        site's page (Origin), nor another name pointed at 127.0.0.1 (Host)."""
+        hosts = {f"{name}:{self.server.server_port}" for name in ("127.0.0.1", "localhost")}
+        origin = self.headers.get("Origin")
+        if self.headers.get("Host") in hosts and (origin is None or origin in {"http://" + h for h in hosts}):
+            return True
+        self.send(b"forbidden", "text/plain", HTTPStatus.FORBIDDEN)
+        return False
+
     def do_GET(self):
+        if not self.local():
+            return
         parts = [unquote(p) for p in urlparse(self.path).path.split("/") if p]
         try:
             if not parts:
@@ -196,10 +216,20 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_POST(self):
+        if not self.local():
+            return
         if urlparse(self.path).path != "/api/default":
             return self.send(b"not found", "text/plain", HTTPStatus.NOT_FOUND)
+        # Only the page's own fetch sends JSON; another site's form can't.
+        if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
+            return self.send(b"send JSON", "text/plain", HTTPStatus.UNSUPPORTED_MEDIA_TYPE)
         try:
-            data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            length = int(self.headers.get("Content-Length", 0))
+            if not 0 < length <= 4096:
+                raise ValueError("bad request")
+            data = json.loads(self.rfile.read(length))
+            if not isinstance(data, dict):
+                raise ValueError("bad request")
             set_wallpaper(data["theme"], data.get("wallpaper"))
             self.json({"ok": True, "pending": pending()})
         except (ValueError, KeyError) as e:

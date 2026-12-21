@@ -69,9 +69,11 @@
 <script>
 let themes = [], pendingList = [], sel = 0, focusIdx = 0, filter = 'all';
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const pretty = (t, f) => f.replace(/\.[^.]+$/, '').replace(new RegExp('^' + t.id + '-'), '').replace(/^\d+-/, '').replace(/[-_]/g, ' ');
-const pal = (t, ...keys) => { for (const k of keys) if (t.palette[k]) return t.palette[k]; return '#888'; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pretty = (t, f) => { f = f.replace(/\.[^.]+$/, ''); if (f.startsWith(t.id + '-')) f = f.slice(t.id.length + 1); return f.replace(/^\d+-/, '').replace(/[-_]/g, ' '); };
+// A palette value is only ever written into the page as a color.
+const color = v => /^#[0-9a-f]{3,8}$/i.test(v ?? '') ? v : '#888';
+const pal = (t, ...keys) => { for (const k of keys) if (t.palette[k]) return color(t.palette[k]); return '#888'; };
 
 async function load() {
   const r = await (await fetch('/api/themes')).json();
@@ -113,11 +115,11 @@ function renderMain() {
   $('#main').innerHTML = `
     <div class="head">
       <h2>${esc(t.name)}</h2>
-      <div class="meta">${t.id} · ${t.mode} · ${t.backgrounds.length} wallpapers ·
+      <div class="meta">${esc(t.id)} · ${esc(t.mode)} · ${t.backgrounds.length} wallpapers ·
         default <b>${esc(t.effective ?? 'none')}</b>${t.wallpaper ? '' : ' <span class="warn">(no wallpaper key: first by name)</span>'}</div>
-      <div class="swatches">${sw.map(k => `<span title="${k} ${t.palette[k]}" style="background:${t.palette[k]}"></span>`).join('')}</div>
+      <div class="swatches">${sw.map(k => `<span title="${esc(k)} ${esc(t.palette[k])}" style="background:${color(t.palette[k])}"></span>`).join('')}</div>
     </div>
-    <div class="preview" style="background-image:url('/full/${t.id}/${encodeURIComponent(shown)}')">
+    <div class="preview" style="background-image:url('/full/${encodeURIComponent(t.id)}/${encodeURIComponent(shown)}')">
       <div class="bar" style="background:${bg}e6;color:${fg}"><b style="color:${ac}">●</b><span>Activities</span><span style="margin-left:auto">Sun 9:41</span></div>
       <div class="term" style="background:${bg}f0;color:${fg}">
         <div><span style="color:${pal(t,'green')}">tmac2k</span>@<span style="color:${pal(t,'blue')}">ondara</span> <span style="color:${ac}">~/Code</span> ❯ ls</div>
@@ -134,7 +136,7 @@ function renderMain() {
     </div>
     <div class="grid">${t.backgrounds.map((f, i) => `
       <div class="card ${f === t.effective ? 'def' : ''} ${i === focusIdx ? 'focus' : ''}" data-i="${i}" title="${esc(f)}">
-        <img loading="lazy" src="/thumb/${t.id}/${encodeURIComponent(f)}" alt="">
+        <img loading="lazy" src="/thumb/${encodeURIComponent(t.id)}/${encodeURIComponent(f)}" alt="">
         ${f === t.effective ? '<span class="badge">Default</span>' : ''}
         ${changed(t) && f === (t.committed ?? t.backgrounds[0]) ? '<span class="badge was">committed</span>' : ''}
         <div class="fn">${esc(pretty(t, f))} <span style="opacity:.6">· ${esc(f)}</span></div>
@@ -149,7 +151,7 @@ function renderMain() {
 
 function updatePreview() {
   const t = cur(), f = t.backgrounds[focusIdx];
-  $('.preview').style.backgroundImage = `url('/full/${t.id}/${encodeURIComponent(f)}')`;
+  $('.preview').style.backgroundImage = `url('/full/${encodeURIComponent(t.id)}/${encodeURIComponent(f)}')`;
   $('.preview .label').textContent = f;
   document.querySelectorAll('.card').forEach(el => el.classList.toggle('focus', +el.dataset.i === focusIdx));
 }

@@ -7,8 +7,13 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 UUID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["uuid"])' "$ROOT/metadata.json")
 
-PROFILE_DIR="${XDG_RUNTIME_DIR:-/tmp}/ondara-nested"
-mkdir -p "$PROFILE_DIR"
+# Never a fixed name in /tmp, where another user could have made it first.
+if [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+    PROFILE_DIR="$XDG_RUNTIME_DIR/ondara-nested"
+    mkdir -p "$PROFILE_DIR"
+else
+    PROFILE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ondara-nested.XXXXXX")"
+fi
 printf 'user-db:ondara-nested\n' > "$PROFILE_DIR/profile"
 # App configs and running editors belong to the user's outer session.
 export ONDARA_DISABLE_APP_THEMES=1
