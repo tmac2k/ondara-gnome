@@ -7,10 +7,13 @@ import {Catalog} from './core/menu/model.js';
 import {sanitizeUsage, type UsageData} from './core/menu/usage.js';
 import {DOCK_DEFAULT_OPACITY, DockService} from './adapters/dock.js';
 import type {Action} from './adapters/keybindings.js';
+import {backgroundLabel} from './adapters/backgrounds.js';
 import {buildMenuItems, queryMenuItems, type MenuContext} from './adapters/menu-items.js';
 import type {SettingsAdapter} from './adapters/settings.js';
 import type {ThemeService} from './adapters/theme.js';
+import {paletteById} from './core/menu/palette.js';
 import {SuperMenu} from './ui/menu.js';
+import {WallpaperSelector} from './ui/wallpaper-selector.js';
 
 export interface MenuHostInfo {
     version: string;
@@ -23,6 +26,7 @@ export class MenuController {
     private _info: MenuHostInfo;
     private _actions: Record<Action, () => void> | null = null;
     private _menu: SuperMenu | null = null;
+    private _selector: WallpaperSelector | null = null;
     private _dock: DockService | null = null;
     private _usage: UsageData;
     private _signals: [{disconnect(id: number): void}, number][] = [];
@@ -50,8 +54,10 @@ export class MenuController {
             actions,
             version: this._info.version,
             openPreferences: () => this._info.openPreferences(),
+            selectWallpaper: id => this._selectWallpaper(id),
             reload: () => this._menu?.invalidate(),
         };
+        this._selector = new WallpaperSelector();
         this._menu = new SuperMenu({
             buildCatalog: () => new Catalog(buildMenuItems(ctx), text => queryMenuItems(ctx, text)),
             usage: this._usage,
@@ -76,7 +82,29 @@ export class MenuController {
     }
 
     toggle(): void {
-        this._menu?.toggle();
+        if (this._selector?.isOpen)
+            this._selector.close();
+        else
+            this._menu?.toggle();
+    }
+
+    /** Preview a theme's wallpapers. Enter switches to the theme with the one picked; Esc goes back to the menu. */
+    private _selectWallpaper(themeId: string): void {
+        const palette = paletteById(themeId);
+        if (!palette)
+            return;
+        const {paths, chosen} = this._theme.wallpapersOf(themeId);
+        const choices = [
+            ...paths.map(path => ({path: path as string | null, title: backgroundLabel(path)})),
+            {path: null, title: 'Solid Color'},
+        ];
+        this._selector?.open({
+            palette,
+            choices,
+            selected: choices.findIndex(c => c.path === chosen),
+            onChoose: choice => this._theme.applyWithBackground(themeId, choice.path),
+            onBack: () => this._menu?.resume(),
+        });
     }
 
     disable(): void {
@@ -85,6 +113,8 @@ export class MenuController {
         this._signals = [];
         this._unwatchThemes?.();
         this._unwatchThemes = null;
+        this._selector?.close();
+        this._selector = null;
         this._menu?.destroy();
         this._menu = null;
         this._dock?.destroy();

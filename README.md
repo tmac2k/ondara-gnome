@@ -185,14 +185,21 @@ The folders come from a small icon theme Ondara writes to
 `~/.local/share/icons/Ondara-Folders-<color>/` on top of Adwaita; if you use a
 different icon theme, Ondara leaves it alone.
 
-Each theme remembers its own background. Pick one under **Appearance ›
-Backgrounds** in the Super menu or in Preferences, or choose the theme's solid
-color. When the theme has more than one wallpaper, **Next Background** at the
-top of that menu steps through them. Wallpapers live in `~/.local/share/ondara/backgrounds/<theme>/`; the
-installer copies the bundled ones from `themes/` there, leaving any files
-you already have in place.
-Use **Add Backgrounds…** in the menu to open that folder, or **Add Image…** in
-Preferences to copy images into it.
+Each theme remembers its own background. **Appearance › Backgrounds** in the
+Super menu shows the current theme's wallpapers as large previews across the
+monitor, with the theme's solid color as the last one. Go through them with ←/→
+(Page Up/Down, Home and End work too), press Enter to use one, or Esc to go back
+to the menu. Your desktop stays as it is until you press Enter. For any other
+theme, press Ctrl+Enter on its row under Appearance › Themes (or Tab, then
+**Choose Wallpaper…**): Enter then switches to that theme with the wallpaper you
+picked.
+
+Press Tab on **Backgrounds** for **Next Background**, which goes to the next
+wallpaper without the previews, and **Add Backgrounds…**, which opens the theme's
+wallpaper folder. Wallpapers live in `~/.local/share/ondara/backgrounds/<theme>/`;
+the installer copies the bundled ones from `themes/` there, leaving any files you
+already have in place. Preferences can pick a background too, and **Add Image…**
+there copies images into the folder.
 
 ### Omarchy themes
 

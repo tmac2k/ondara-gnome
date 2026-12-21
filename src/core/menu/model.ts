@@ -12,7 +12,6 @@ export const Categories = {
     apps: 'apps',
     appearance: 'appearance',
     themes: 'appearance/themes',
-    backgrounds: 'appearance/backgrounds',
     dock: 'appearance/dock',
     dockIcons: 'appearance/dock-icons',
     importThemes: 'appearance/import',

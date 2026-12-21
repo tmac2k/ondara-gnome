@@ -138,7 +138,12 @@ export class SuperMenu {
             this.open(category);
     }
 
-    open(category: string | null = null): void {
+    /** Open where it was left: the same category, search and row. */
+    resume(): void {
+        this.open(null, true);
+    }
+
+    open(category: string | null = null, resume = false): void {
         if (this.isOpen) {
             this._model?.reset(category);
             this._syncEntry();
@@ -149,9 +154,11 @@ export class SuperMenu {
             return;
         try {
             this._ensureModel();
-            this._model!.reset(category);
+            if (!resume)
+                this._model!.reset(category);
             this._message = null;
             this._build();
+            this._syncEntry();
             this._render();
         } catch (e) {
             logError(e as Error, '[Ondara] opening the menu');

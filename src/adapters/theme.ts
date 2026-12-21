@@ -567,6 +567,21 @@ export class ThemeService {
         this._applyBackground(this.current);
     }
 
+    /** Pick any theme's wallpaper (null: its solid color) and switch to that theme. */
+    applyWithBackground(id: string, path: string | null): void {
+        if (id === this.current.id) {
+            this.setBackground(path);
+            return;
+        }
+        setChosenBackground(this._settings.gsettings, id, path);
+        this.apply(id);
+    }
+
+    /** Any theme's wallpapers, and the one it uses (null: its solid color). */
+    wallpapersOf(id: string): {paths: string[]; chosen: string | null} {
+        return {paths: listBackgrounds(id), chosen: chosenBackground(this._settings.gsettings, id)};
+    }
+
     /** The theme's next wallpaper, wrapping around. Returns its path, or null when it has none. */
     nextBackground(): string | null {
         const list = this.backgrounds();

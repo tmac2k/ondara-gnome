@@ -14,7 +14,6 @@ import {githubRepoUrl, repoLabel} from '../core/github.js';
 import {formatAccels} from '../core/menu/keys.js';
 import {Categories, ROOT, type MenuItem} from '../core/menu/model.js';
 import {allPalettes, paletteById} from '../core/menu/palette.js';
-import {backgroundLabel} from './backgrounds.js';
 import {DOCK_CHOICES, DOCK_EXTENSION_UUIDS, DOCK_ICON_SIZES, dockTransparencyLabel, type DockService, type DockTransparency} from './dock.js';
 import type {Action} from './keybindings.js';
 import type {SettingsAdapter, WindowMode} from './settings.js';
@@ -26,6 +25,8 @@ export interface MenuContext {
     dock: DockService;
     actions: Record<Action, () => void>;
     openPreferences(): void;
+    /** Open the wallpaper selector on a theme's wallpapers. */
+    selectWallpaper(themeId: string): void;
     version: string;
     /** Rebuild the menu's catalog (Reload). */
     reload(): void;
@@ -39,7 +40,6 @@ function home(): MenuItem[] {
         category(Categories.apps, 'Apps', 'view-app-grid-symbolic', 0, ROOT, ['programs', 'applications']),
         category(Categories.appearance, 'Appearance', 'preferences-desktop-appearance-symbolic', 1, ROOT, ['theme', 'look', 'wallpaper']),
         category(Categories.themes, 'Themes', 'applications-graphics-symbolic', 0, Categories.appearance, ['theme', 'colors']),
-        category(Categories.backgrounds, 'Backgrounds', 'preferences-desktop-wallpaper-symbolic', 1, Categories.appearance, ['wallpaper', 'background', 'desktop']),
         category(Categories.windows, 'Windows', 'view-grid-symbolic', 2, ROOT, ['tiling', 'floating', 'mode', 'columns', 'ondara']),
         category(Categories.keybinds, 'Keybinds', 'input-keyboard-symbolic', 3, ROOT, ['shortcuts', 'keys', 'help']),
         category(Categories.about, 'About', 'help-about-symbolic', 5, ROOT, ['ondara', 'menu', 'preferences', 'reload']),
@@ -110,10 +110,17 @@ function appearance(ctx: MenuContext): MenuItem[] {
         swatch: p.border.length > 1 ? p.border : [p.colors.accent, p.colors.background],
         previewPalette: p,
         current: p.id === chosen,
+        actions: [{
+            id: 'wallpapers',
+            title: 'Choose Wallpaper…',
+            icon: 'preferences-desktop-wallpaper-symbolic',
+            hint: 'Ctrl+Enter',
+            run: () => ctx.selectWallpaper(p.id),
+        }],
         run: () => ctx.theme.apply(p.id),
     }));
 
-    items.push(...backgroundItems(ctx));
+    items.push(backgroundsItem(ctx));
     items.push({
         id: 'look:dark-mode',
         title: 'Toggle Dark Mode',
@@ -368,64 +375,32 @@ function dockIconItems(ctx: MenuContext): MenuItem[] {
     return items;
 }
 
-/** Appearance › Backgrounds: Next Background, then the current theme's wallpapers, its solid color, and its folder. */
-function backgroundItems(ctx: MenuContext): MenuItem[] {
+/** Appearance › Backgrounds: previews the current theme's wallpapers. Tab has Next Background and its wallpaper folder. */
+function backgroundsItem(ctx: MenuContext): MenuItem {
     const p = ctx.theme.current;
-    const list = ctx.theme.backgrounds();
-    const showing = ctx.theme.background;
-    const items: MenuItem[] = list.map((path, i) => ({
-        id: `background:${GLib.path_get_basename(path)}`,
-        title: backgroundLabel(path),
-        subtitle: `${p.name} wallpaper`,
-        kind: 'action',
-        parent: Categories.backgrounds,
-        order: i,
-        icon: 'image-x-generic-symbolic',
-        keywords: ['wallpaper', 'background', p.id],
-        current: path === showing,
-        keepOpen: true,
-        run: () => ctx.theme.setBackground(path),
-    }));
-    if (list.length > 1) {
-        const at = list.indexOf(showing ?? '');
-        items.push({
-            id: 'look:next-background',
-            title: 'Next Background',
-            subtitle: `The ${p.name} theme's next wallpaper`,
-            kind: 'action',
-            parent: Categories.backgrounds,
-            order: -1,
-            icon: 'preferences-desktop-wallpaper-symbolic',
-            keywords: ['wallpaper', 'background', 'desktop'],
-            hint: at >= 0 ? `${at + 1}/${list.length}` : `–/${list.length}`,
-            keepOpen: true,
+    const actions: MenuItem['actions'] = [];
+    if (ctx.theme.backgrounds().length > 1) {
+        actions.push({
+            id: 'next', title: 'Next Background', icon: 'go-next-symbolic', keepOpen: true,
             run: () => ctx.theme.nextBackground(),
         });
     }
-    items.push({
-        id: 'background:solid',
-        title: 'Solid Color',
-        subtitle: `${p.name}'s background color`,
-        kind: 'action',
-        parent: Categories.backgrounds,
-        order: list.length,
-        swatch: [p.colors.background],
-        keywords: ['wallpaper', 'background', 'plain', 'color'],
-        current: showing === null,
-        keepOpen: true,
-        run: () => ctx.theme.setBackground(null),
-    }, {
-        id: 'background:folder',
-        title: 'Add Backgrounds…',
-        subtitle: `Open ${p.name}'s wallpaper folder; images there show up here`,
-        kind: 'action',
-        parent: Categories.backgrounds,
-        order: list.length + 1,
-        icon: 'folder-pictures-symbolic',
-        keywords: ['wallpaper', 'background', 'folder', 'add', 'images'],
+    actions.push({
+        id: 'folder', title: 'Add Backgrounds…', icon: 'folder-pictures-symbolic',
         run: () => ctx.theme.openBackgroundsFolder(),
     });
-    return items;
+    return {
+        id: 'look:backgrounds',
+        title: 'Backgrounds',
+        subtitle: `Preview ${p.name}'s wallpapers and pick one`,
+        kind: 'action',
+        parent: Categories.appearance,
+        order: 1,
+        icon: 'preferences-desktop-wallpaper-symbolic',
+        keywords: ['wallpaper', 'background', 'desktop', 'preview', 'choose', 'pick', 'solid', 'color'],
+        actions,
+        run: () => ctx.selectWallpaper(p.id),
+    };
 }
 
 // ---------------------------------------------------------------- windows
