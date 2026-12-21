@@ -7,7 +7,7 @@ import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {githubRepoUrl, repoLabel} from '../core/github.js';
-import {DEFAULT_THEME, RENAMED_THEMES, importedPalettes, renamedWallpaper, isImported, nearestGnomeAccent, paletteById, type Palette} from '../core/menu/palette.js';
+import {DEFAULT_THEME, RENAMED_THEMES, cleanName, importedPalettes, plainText, renamedWallpaper, isImported, nearestGnomeAccent, paletteById, type Palette} from '../core/menu/palette.js';
 import {chosenBackground, listBackgrounds, openBackgroundsFolder, setChosenBackground} from './backgrounds.js';
 import {loadImportedThemes, readCatalog, readCollection} from './imported-themes.js';
 import {applyFolderColors} from './folders.js';
@@ -42,7 +42,7 @@ function runHelper(argv: string[], stdin: string | null = null): Promise<string>
                 if (proc.get_successful())
                     resolve(stdout ?? '');
                 else
-                    reject(new Error(stderr?.trim().split('\n').pop() || `${argv[1]} failed`));
+                    reject(new Error(plainText(stderr?.trim().split('\n').pop()) || 'The helper failed'));
             } catch (e) {
                 reject(e);
             }
@@ -83,7 +83,7 @@ function runHelperLive(argv: string[], onProgress: (p: Progress) => void): Promi
             if (proc.get_successful())
                 resolve(out.join('\n'));
             else
-                reject(new Error(lastError || `${argv[1]} failed`));
+                reject(new Error(plainText(lastError) || 'The helper failed'));
         };
         const readLines = (pipe: Gio.InputStream | null, onLine: (line: string) => void) => {
             if (!pipe) {
@@ -111,7 +111,9 @@ function runHelperLive(argv: string[], onProgress: (p: Progress) => void): Promi
         readLines(proc.get_stderr_pipe(), line => {
             if (line.startsWith(PROGRESS_PREFIX)) {
                 try {
-                    onProgress(JSON.parse(line.slice(PROGRESS_PREFIX.length)));
+                    const p = progressOf(JSON.parse(line.slice(PROGRESS_PREFIX.length)));
+                    if (p)
+                        onProgress(p);
                 } catch {
                     // A malformed line only loses a progress update.
                 }
@@ -130,16 +132,48 @@ function runHelperLive(argv: string[], onProgress: (p: Progress) => void): Promi
     });
 }
 
-/** The JSON summary on a helper's last stdout line. */
-function summary(stdout: string): {
-    imported?: string[]; failed?: {name: string; error: string}[]; removed?: string[];
-    wallpapers?: number; removed_wallpapers?: number; name?: string;
-} {
+/** A progress line's content, or null when it isn't one. Names in it come from the theme's repository. */
+function progressOf(value: unknown): Progress | null {
+    const v = value as Partial<Progress> | null;
+    if (!v || typeof v !== 'object' || !Number.isInteger(v.index) || !Number.isInteger(v.total) ||
+        v.index! < 0 || v.total! < 1 || v.index! >= v.total!)
+        return null;
+    return {index: v.index!, total: v.total!, name: cleanName(v.name), step: plainText(v.step)};
+}
+
+interface Summary {
+    imported?: string[];
+    failed?: {name: string; error: string}[];
+    removed?: string[];
+    wallpapers?: number;
+    removed_wallpapers?: number;
+    name?: string;
+}
+
+/** The JSON summary on a helper's last stdout line, with anything of the wrong shape left out. */
+function summary(stdout: string): Summary {
+    let data: Record<string, unknown>;
     try {
-        return JSON.parse(stdout.trim().split('\n').pop() ?? '{}');
+        data = JSON.parse(stdout.trim().split('\n').pop() ?? '{}');
     } catch {
         return {};
     }
+    if (!data || typeof data !== 'object')
+        return {};
+    const ids = (value: unknown) =>
+        Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : undefined;
+    const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : undefined);
+    return {
+        imported: ids(data.imported),
+        removed: ids(data.removed),
+        failed: Array.isArray(data.failed)
+            ? data.failed.filter(f => f && typeof f === 'object')
+                .map(f => ({name: cleanName(f.name, 'A theme'), error: plainText(f.error, 'failed')}))
+            : undefined,
+        wallpapers: count(data.wallpapers),
+        removed_wallpapers: count(data.removed_wallpapers),
+        name: cleanName(data.name) || undefined,
+    };
 }
 
 /** The desktop background keys a theme sets. */
@@ -457,7 +491,8 @@ export class ThemeService {
     }
 
     private _progress(state: ProgressState): void {
-        if (this._destroyed)
+        // Not over the lock screen: the work carries on without the popup.
+        if (this._destroyed || Main.sessionMode.isLocked)
             return;
         try {
             this._popup ??= new ProgressPopup(() => this.current);

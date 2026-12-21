@@ -529,7 +529,7 @@ function backgroundsGroup(settings: Gio.Settings, palettes: Palette[]): Adw.Pref
         const chosen = chosenBackground(settings, p.id);
         pickRow.selected = chosen ? list.indexOf(chosen) + 1 : 0;
         pickRow.subtitle = list.length ? '' : 'No images yet: add some below';
-        folderRow.subtitle = backgroundsDir(p.id);
+        folderRow.subtitle = GLib.markup_escape_text(backgroundsDir(p.id), -1);
         syncing = false;
     };
     sync();
@@ -617,7 +617,7 @@ function rulesPage(settings: Gio.Settings): Adw.PreferencesPage {
         rules.forEach((rule, i) => {
             const expander = new Adw.ExpanderRow({
                 title: GLib.markup_escape_text(rule.app || rule.title || '(empty rule)', -1),
-                subtitle: `${rule.action ?? 'float'}${rule.width ? ` · width ${rule.width}` : ''}${rule.app && rule.title ? ` · title ${GLib.markup_escape_text(rule.title, -1)}` : ''}`,
+                subtitle: `${rule.action === 'tile' ? 'tile' : 'float'}${rule.width ? ` · width ${GLib.markup_escape_text(rule.width, -1)}` : ''}${rule.app && rule.title ? ` · title ${GLib.markup_escape_text(rule.title, -1)}` : ''}`,
             });
             const remove = new Gtk.Button({icon_name: 'user-trash-symbolic', valign: Gtk.Align.CENTER, css_classes: ['flat'], tooltip_text: 'Remove rule'});
             remove.connect('clicked', () => {

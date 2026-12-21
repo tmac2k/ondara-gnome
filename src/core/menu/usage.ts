@@ -18,6 +18,8 @@ export interface UsageData {
 
 const MAX_RECORDS = 400;
 const MAX_PICKS = 200;
+/** Longer text than this isn't a search someone repeats, and it is kept in a setting. */
+const MAX_PICK_QUERY = 24;
 
 export function emptyUsage(): UsageData {
     return {records: {}, picks: {}, favorites: []};
@@ -37,7 +39,7 @@ export function sanitizeUsage(value: unknown): UsageData {
     }
     if (v.picks && typeof v.picks === 'object') {
         for (const [q, id] of Object.entries(v.picks)) {
-            if (typeof id === 'string')
+            if (typeof id === 'string' && [...q].length <= MAX_PICK_QUERY)
                 out.picks[q] = id;
         }
     }
@@ -52,7 +54,7 @@ export function recordRun(u: UsageData, id: string, query: string, now: number):
     r.last = now;
     u.records[id] = r;
     const q = fold(query.trim());
-    if (q)
+    if (q && [...q].length <= MAX_PICK_QUERY)
         u.picks[q] = id;
     trim(u);
 }

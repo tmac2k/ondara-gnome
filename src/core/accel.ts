@@ -53,3 +53,32 @@ export function removeAdded(values: string[], added: string[]): string[] {
     const set = new Set(added.map(normalizeAccel));
     return values.filter(v => !set.has(normalizeAccel(v)));
 }
+
+const strings = (value: unknown): string[] | null =>
+    (Array.isArray(value) && value.every(v => typeof v === 'string') ? value as string[] : null);
+
+/** A stored {key: accelerators} record, with anything of the wrong shape left out. */
+export function accelRecord(value: unknown): Record<string, string[]> {
+    const out: Record<string, string[]> = {};
+    if (!value || typeof value !== 'object' || Array.isArray(value))
+        return out;
+    for (const [key, accels] of Object.entries(value)) {
+        const list = strings(accels);
+        if (list && key !== '__proto__')
+            out[key] = list;
+    }
+    return out;
+}
+
+/** A stored {schema: {key: accelerators}} backup, with anything of the wrong shape left out. */
+export function accelBackup(value: unknown): Record<string, Record<string, string[]>> {
+    const out: Record<string, Record<string, string[]>> = {};
+    if (!value || typeof value !== 'object' || Array.isArray(value))
+        return out;
+    for (const [schema, keys] of Object.entries(value)) {
+        const record = accelRecord(keys);
+        if (Object.keys(record).length > 0 && schema !== '__proto__')
+            out[schema] = record;
+    }
+    return out;
+}

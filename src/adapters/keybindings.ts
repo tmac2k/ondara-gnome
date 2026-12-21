@@ -5,7 +5,7 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {appendMissing, removeAdded, withoutAccels} from '../core/accel.js';
+import {accelBackup, accelRecord, appendMissing, removeAdded, withoutAccels} from '../core/accel.js';
 import type {SettingsAdapter} from './settings.js';
 
 export const ACTIONS = [
@@ -67,6 +67,12 @@ function lookupSettings(schemaId: string): Gio.Settings | null {
     if (!schema)
         return null;
     return new Gio.Settings({settings_schema: schema});
+}
+
+/** GSettings aborts the whole Shell on a key its schema doesn't have, so ask first. */
+function hasStrvKey(settings: Gio.Settings, key: string): boolean {
+    const schema = settings.settings_schema;
+    return schema.has_key(key) && schema.get_key(key).get_value_type().dup_string() === 'as';
 }
 
 function strvKeys(settings: Gio.Settings): string[] {
@@ -217,14 +223,15 @@ export class KeybindingManager {
     }
 
     restoreConflicts(): void {
-        const backup = this._settings.getJson<Backup | null>('keybinding-backup', null);
-        if (!backup)
-            return;
+        // Stored by an earlier run: only schemas we clear, and keys they still have.
+        const backup: Backup = accelBackup(this._settings.getJson<unknown>('keybinding-backup', null));
         for (const [id, keys] of Object.entries(backup)) {
-            const settings = this._schema(id);
+            const settings = CONFLICT_SCHEMAS.includes(id) ? this._schema(id) : null;
             if (!settings)
                 continue;
             for (const [key, values] of Object.entries(keys)) {
+                if (!hasStrvKey(settings, key))
+                    continue;
                 try {
                     settings.set_strv(key, values);
                 } catch (e) {
@@ -239,8 +246,11 @@ export class KeybindingManager {
         const wm = this._schema(WM_SCHEMA);
         if (!wm)
             return;
-        const added = this._settings.getJson<Record<string, string[]>>('added-workspace-keys', {});
+        const added = accelRecord(this._settings.getJson<unknown>('added-workspace-keys', null));
         for (const [key, wanted] of Object.entries(this._workspaceKeys())) {
+            // GNOME has no switch-to-workspace-N beyond what its schema lists.
+            if (!hasStrvKey(wm, key))
+                continue;
             const result = appendMissing(wm.get_strv(key), wanted);
             if (result.added.length === 0)
                 continue;
@@ -251,12 +261,14 @@ export class KeybindingManager {
     }
 
     removeWorkspaceKeys(): void {
-        const added = this._settings.getJson<Record<string, string[]> | null>('added-workspace-keys', null);
         const wm = this._schema(WM_SCHEMA);
-        if (!added || !wm)
+        if (!wm)
             return;
-        for (const [key, accels] of Object.entries(added))
-            wm.set_strv(key, removeAdded(wm.get_strv(key), accels));
+        const added = accelRecord(this._settings.getJson<unknown>('added-workspace-keys', null));
+        for (const [key, accels] of Object.entries(added)) {
+            if (hasStrvKey(wm, key))
+                wm.set_strv(key, removeAdded(wm.get_strv(key), accels));
+        }
         this._settings.setJson('added-workspace-keys', null);
     }
 

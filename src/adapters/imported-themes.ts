@@ -8,27 +8,15 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import {customCollection, importedTheme, omarchyCatalog, THEME_ID, type CustomCollection, type OmarchyCatalog} from '../core/imported.js';
 import {setImportedThemes} from '../core/menu/palette.js';
 import type {RawTheme} from '../core/menu/raw-theme.js';
 
-const ID = /^(?:omarchy|custom)-[a-z0-9][a-z0-9-]{0,80}$/;
+export type {CatalogEntry, CustomCollection, OmarchyCatalog} from '../core/imported.js';
+
 const decoder = new TextDecoder();
-
-export interface CatalogEntry {
-    id: string;
-    name: string;
-    /** Official themes: the folder name in basecamp/omarchy's themes/. */
-    slug?: string;
-    /** Community themes: the GitHub repository. */
-    url?: string;
-}
-
-export interface OmarchyCatalog {
-    fetched: number;
-    official: CatalogEntry[];
-    community: CatalogEntry[];
-    errors: string[];
-}
+/** No file read here is anywhere near this size; a larger one is not ours. */
+const MAX_JSON = 4 * 1024 * 1024;
 
 export function importedThemesDir(): string {
     return GLib.build_filenamev([GLib.get_user_data_dir(), 'ondara', 'themes']);
@@ -36,22 +24,14 @@ export function importedThemesDir(): string {
 
 function readJson(path: string): unknown {
     try {
+        const info = Gio.File.new_for_path(path).query_info('standard::size', Gio.FileQueryInfoFlags.NONE, null);
+        if (info.get_size() > MAX_JSON)
+            return null;
         const [ok, bytes] = GLib.file_get_contents(path);
         return ok ? JSON.parse(decoder.decode(bytes)) : null;
     } catch {
         return null;
     }
-}
-
-function strings(value: unknown): Record<string, string> {
-    const out: Record<string, string> = {};
-    if (value && typeof value === 'object') {
-        for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-            if (typeof v === 'string' && /^[a-z0-9_]+$/.test(k))
-                out[k] = v;
-        }
-    }
-    return out;
 }
 
 /** Every imported theme on disk. A broken file is skipped. */
@@ -63,13 +43,11 @@ export function readImportedThemes(): RawTheme[] {
         let info: Gio.FileInfo | null;
         while ((info = e.next_file(null)) !== null) {
             const id = info.get_name();
-            if (info.get_file_type() !== Gio.FileType.DIRECTORY || !ID.test(id))
+            if (info.get_file_type() !== Gio.FileType.DIRECTORY || !THEME_ID.test(id))
                 continue;
-            const data = readJson(GLib.build_filenamev([importedThemesDir(), id, 'theme.json'])) as
-                {id?: unknown; name?: unknown; values?: unknown} | null;
-            if (!data || data.id !== id || typeof data.name !== 'string')
-                continue;
-            themes.push({id, name: data.name.slice(0, 80), values: strings(data.values)});
+            const theme = importedTheme(id, readJson(GLib.build_filenamev([importedThemesDir(), id, 'theme.json'])));
+            if (theme)
+                themes.push(theme);
         }
         e.close(null);
     } catch {
@@ -87,55 +65,12 @@ export function catalogPath(): string {
     return GLib.build_filenamev([GLib.get_user_cache_dir(), 'ondara', 'omarchy-catalog.json']);
 }
 
-function entries(value: unknown): CatalogEntry[] {
-    if (!Array.isArray(value))
-        return [];
-    return value.filter((e): e is CatalogEntry =>
-        !!e && typeof e === 'object' && typeof e.id === 'string' && ID.test(e.id) && typeof e.name === 'string');
-}
-
 /** The cached list of importable themes, or null when it was never fetched. */
 export function readCatalog(): OmarchyCatalog | null {
-    const data = readJson(catalogPath()) as Partial<OmarchyCatalog> | null;
-    if (!data)
-        return null;
-    return {
-        fetched: typeof data.fetched === 'number' ? data.fetched : 0,
-        official: entries(data.official),
-        community: entries(data.community),
-        errors: Array.isArray(data.errors) ? data.errors.filter(e => typeof e === 'string') : [],
-    };
-}
-
-/** What the last custom theme sync installed (~/.local/share/ondara/collections.json). */
-export interface CustomCollection {
-    url: string;
-    name: string;
-    themes: string[];
-    /** Theme id to the wallpaper files the collection added to it. */
-    wallpapers: Record<string, string[]>;
+    return omarchyCatalog(readJson(catalogPath()));
 }
 
 /** The installed custom theme collection, or null when there is none. */
 export function readCollection(): CustomCollection | null {
-    const data = readJson(GLib.build_filenamev([GLib.get_user_data_dir(), 'ondara', 'collections.json'])) as
-        Partial<CustomCollection> | null;
-    if (!data || typeof data !== 'object')
-        return null;
-    const themes = Array.isArray(data.themes) ? data.themes.filter((t): t is string => typeof t === 'string') : [];
-    const wallpapers: Record<string, string[]> = {};
-    if (data.wallpapers && typeof data.wallpapers === 'object') {
-        for (const [id, names] of Object.entries(data.wallpapers)) {
-            if (Array.isArray(names))
-                wallpapers[id] = names.filter((n): n is string => typeof n === 'string');
-        }
-    }
-    if (themes.length === 0 && Object.values(wallpapers).every(n => n.length === 0))
-        return null;
-    return {
-        url: typeof data.url === 'string' ? data.url : '',
-        name: typeof data.name === 'string' ? data.name : 'Custom themes',
-        themes,
-        wallpapers,
-    };
+    return customCollection(readJson(GLib.build_filenamev([GLib.get_user_data_dir(), 'ondara', 'collections.json'])));
 }

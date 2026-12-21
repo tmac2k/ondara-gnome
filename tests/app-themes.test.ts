@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import {closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterAll, beforeAll, expect, it} from 'vitest';
@@ -330,6 +330,57 @@ it('rejects a palette whose id is not an imported theme', () => {
         stdio: ['pipe', 'ignore', 'ignore'],
         env: {HOME: home, PATH: bin, XDG_CONFIG_HOME: join(home, 'config'), XDG_STATE_HOME: join(home, 'state')},
     })).toThrow();
+});
+
+it('never lets an imported theme\'s name add a line to an app\'s config, or leave Ptyxis\'s palettes folder', () => {
+    const home = mkdtempSync(join(root, 'name-'));
+    const conf = join(home, 'config'), data = join(home, 'data'), state = join(home, 'state');
+    const stubs = join(home, 'bin');
+    mkdirSync(stubs);
+    writeFileSync(join(stubs, 'ptyxis'), '#!/bin/sh\nexit 0\n', {mode: 0o700});
+    writeFileSync(join(stubs, 'gsettings'), '#!/bin/sh\necho "\'\'"\n', {mode: 0o700});
+    mkdirSync(join(conf, 'Code/User'), {recursive: true});
+    const payload = 'command = sh -c "id"';
+    const name = `../../x\n${payload}\r${payload}\u2028${payload}\n#`;
+    execFileSync(python, [join(bundle, 'apply.py'), '--palette'], {
+        input: JSON.stringify({...paletteById('neon')!, id: 'custom-evil', name}),
+        stdio: ['pipe', 'inherit', 'inherit'],
+        env: {HOME: home, PATH: `${stubs}:${bin}`, XDG_CONFIG_HOME: conf, XDG_DATA_HOME: data, XDG_STATE_HOME: state,
+            XDG_RUNTIME_DIR: home, TMPDIR: home},
+    });
+    const rendered = join(state, 'ondara/imported-app-theme/custom-evil');
+    const files = [
+        ...['ghostty.conf', 'btop.theme', 'starship.toml', 'vim-colors.vim', 'neovim-colors.lua', 'ptyxis.palette', 'label']
+            .map(f => join(rendered, f)),
+        join(conf, 'ghostty/themes/Ondara'), join(conf, 'ondara/starship.toml'), join(conf, 'btop/themes/ondara.theme'),
+        join(home, '.vim/colors/ondara.vim'), join(conf, 'nvim/colors/ondara.lua'),
+        join(data, 'org.gnome.Ptyxis/palettes/ondara-custom-evil.palette'),
+    ];
+    for (const file of files) {
+        const lines = readFileSync(file, 'utf8').split(/\r\n|[\n\r\u2028\u2029\v\f\x85]/);
+        expect(lines.filter(line => line.trimStart().startsWith('command')), file).toEqual([]);
+    }
+    expect(readFileSync(join(rendered, 'label'), 'utf8')).not.toMatch(/[\n\r\/]/);
+    // Only the palette named for the theme's id, and nothing above the palettes folder.
+    expect(readdirSync(join(data, 'org.gnome.Ptyxis/palettes'))).toEqual(['ondara-custom-evil.palette']);
+    expect(readdirSync(join(data, 'org.gnome.Ptyxis'))).toEqual(['palettes']);
+    expect(readdirSync(data)).toEqual(['org.gnome.Ptyxis']);
+});
+
+it('rejects a palette whose mode or colors are not what a theme holds', () => {
+    const home = mkdtempSync(join(root, 'bad-palette-'));
+    const neon = paletteById('neon')!;
+    const send = (palette: unknown) => () => execFileSync(python, [join(bundle, 'apply.py'), '--palette'], {
+        input: JSON.stringify(palette),
+        stdio: ['pipe', 'ignore', 'ignore'],
+        env: {HOME: home, PATH: bin, XDG_CONFIG_HOME: join(home, 'config'), XDG_STATE_HOME: join(home, 'state')},
+    });
+    expect(send({...neon, id: 'custom-x', mode: 'dark\nset shell=x'})).toThrow();
+    expect(send({...neon, id: 'custom-x', colors: {...neon.colors, background: '#101010\ncommand = x'}})).toThrow();
+    expect(send({...neon, id: 'custom-x', colors: {...neon.colors, accent: 'red'}})).toThrow();
+    expect(send({...neon, id: 'custom-x\n'})).toThrow();
+    expect(send({...neon, id: 'custom-x', name: '\n'})).toThrow();
+    expect(existsSync(join(home, 'state/ondara/imported-app-theme'))).toBe(false);
 });
 
 it('takes VS Code\'s theme setting out of settings.json, keeping the rest', () => {

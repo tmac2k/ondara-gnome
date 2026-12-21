@@ -327,7 +327,12 @@ export class TilingManager {
         for (const w of windows)
             byId.set(w.get_stable_sequence(), w);
 
-        const userFloat = new Set(saved?.userFloat ?? []);
+        // The saved state is a setting: take only what has the right shape.
+        const strips = saved?.version === 1 && Array.isArray(saved.strips)
+            ? saved.strips.filter(e => e && typeof e === 'object' && Number.isInteger(e.monitor) && e.monitor >= 0 &&
+                (e.workspace === null || (Number.isInteger(e.workspace) && e.workspace >= 0)))
+            : [];
+        const userFloat = new Set(Array.isArray(saved?.userFloat) ? saved.userFloat : []);
         for (const w of windows)
             this._ensureRec(w).userFloat = userFloat.has(w.get_stable_sequence());
 
@@ -336,9 +341,9 @@ export class TilingManager {
             return !!rec && !rec.userFloat && !w.minimized && classify(w, this._settings.config.floatRules).tile;
         };
 
-        if (saved?.version === 1) {
+        if (strips.length > 0) {
             const nMonitors = Main.layoutManager.monitors.length;
-            for (const s of saved.strips) {
+            for (const s of strips) {
                 if (s.monitor >= nMonitors)
                     continue;
                 const ws = s.workspace === null ? null : global.workspace_manager.get_workspace_by_index(s.workspace);

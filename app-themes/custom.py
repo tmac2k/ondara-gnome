@@ -37,9 +37,10 @@ import omarchy  # noqa: E402
 
 RECORD = omarchy.DATA / "collections.json"
 MANIFEST = "ondara-themes.json"
-SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
-THEME_PATH = re.compile(r"^themes/([a-z0-9][a-z0-9-]{0,60})$")
-SCP_URL = re.compile(r"^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[A-Za-z0-9._~/-]+$")
+SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,60}")
+THEME_PATH = re.compile(r"themes/([a-z0-9][a-z0-9-]{0,60})")
+SCP_URL = re.compile(r"[A-Za-z0-9._][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9.-]*:[A-Za-z0-9._~/-]+")
+HOST = re.compile(r"[A-Za-z0-9][A-Za-z0-9.:-]*")
 CLONE_TIMEOUT = 300
 
 
@@ -48,17 +49,19 @@ CLONE_TIMEOUT = 300
 def check_url(url):
     """The collection's URL, or ValueError. Only https, ssh (git@host:path or
     ssh://) and file:// are taken, and an https URL may not carry credentials."""
-    url = (url or "").strip()
+    url = url.strip() if isinstance(url, str) else ""
     if not url or url.startswith("-") or any(c.isspace() or ord(c) < 32 for c in url):
         raise ValueError("not a git repository URL")
-    if SCP_URL.match(url):
+    if SCP_URL.fullmatch(url):
         return url
     parts = urllib.parse.urlsplit(url)
-    if parts.scheme == "https" and parts.hostname:
+    # A host or user starting with a dash would reach ssh as an option.
+    host = parts.hostname if HOST.fullmatch(parts.hostname or "") else None
+    if parts.scheme == "https" and host:
         if parts.username or parts.password:
             raise ValueError("keep credentials out of the URL: use ssh or a git credential helper")
         return url
-    if parts.scheme == "ssh" and parts.hostname and not parts.password:
+    if parts.scheme == "ssh" and host and not parts.password and not (parts.username or "").startswith("-"):
         return url
     if parts.scheme == "file" and parts.path.startswith("/") and not parts.netloc:
         return url
@@ -66,10 +69,15 @@ def check_url(url):
 
 
 def clone(url, into):
-    """A shallow clone with the user's git config; git may not prompt for anything."""
-    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    """A shallow clone with the user's git config; git may not prompt for anything,
+    and the repository's files are checked out as they are: no filters (Git LFS
+    would fetch from wherever the repository says), no submodules, no symlinks."""
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1")
+    safe = ["-c", "core.symlinks=false", "-c", "filter.lfs.smudge=", "-c", "filter.lfs.process=",
+            "-c", "filter.lfs.required=false", "-c", "core.hooksPath=/dev/null"]
     try:
-        result = subprocess.run(["git", "clone", "--depth", "1", "--quiet", "--", url, str(into)],
+        result = subprocess.run(["git", *safe, "clone", "--depth", "1", "--single-branch", "--no-recurse-submodules",
+                                 "--no-tags", "--quiet", "--", url, str(into)],
                                 env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.PIPE, text=True, timeout=CLONE_TIMEOUT)
     except FileNotFoundError:
@@ -110,10 +118,11 @@ def read_images(root, folder):
     path = inside(root, folder + "/backgrounds")
     if path is None or not path.is_dir():
         return []
-    images = []
+    images = omarchy.Images()
     for entry in sorted(os.scandir(path), key=lambda e: e.name):
         if (entry.is_symlink() or not entry.is_file(follow_symlinks=False) or not omarchy.safe_file_name(entry.name)
-                or entry.stat(follow_symlinks=False).st_size > omarchy.MAX_IMAGE):
+                or entry.stat(follow_symlinks=False).st_size > omarchy.MAX_IMAGE
+                or images.full(entry.stat(follow_symlinks=False).st_size)):
             continue
         data = Path(entry.path).read_bytes()
         if omarchy.image_ok(entry.name, data):
@@ -160,10 +169,10 @@ def read_record():
         record = json.loads(RECORD.read_text())
     except (OSError, ValueError):
         return {"themes": [], "wallpapers": {}}
-    themes = [t for t in record.get("themes", []) if isinstance(t, str) and omarchy.VALID_ID.match(t)]
+    themes = [t for t in record.get("themes", []) if isinstance(t, str) and omarchy.VALID_ID.fullmatch(t)]
     wallpapers = {k: [n for n in v if isinstance(n, str) and omarchy.safe_file_name(n) and "/" not in n]
                   for k, v in (record.get("wallpapers") or {}).items()
-                  if isinstance(k, str) and SLUG.match(k) and isinstance(v, list)}
+                  if isinstance(k, str) and SLUG.fullmatch(k) and isinstance(v, list)}
     return {**record, "themes": themes, "wallpapers": wallpapers}
 
 
@@ -217,15 +226,16 @@ def remove_wallpapers(theme_id, names):
 
 def omarchy_entry(item):
     """An omarchy[] item as an omarchy.import_community entry."""
-    m = omarchy.GITHUB_REPO.match(item.get("url", "") if isinstance(item, dict) else "")
+    url = item.get("url") if isinstance(item, dict) else None
+    m = omarchy.GITHUB_REPO.fullmatch(url if isinstance(url, str) else "")
     if not m:
         raise ValueError("url is not a GitHub repository URL")
     owner, repo = m.groups()
     path = item.get("path")
     if path is not None and not isinstance(path, str):
         raise ValueError("path must be a string")
-    if isinstance(item.get("name"), str) and item["name"].strip():
-        label = item["name"].strip()[:60]
+    if omarchy.clean_name(item.get("name")):
+        label = omarchy.clean_name(item["name"])[:60].strip()
     elif path:
         label = omarchy.display_name(omarchy.slugify(omarchy.repo_subpath(path).replace("/", "-")))
     else:
@@ -258,7 +268,7 @@ def install(url, root, manifest, old):
     themes = [t for t in manifest.get("themes", []) if isinstance(t, dict)]
     community = [t for t in manifest.get("omarchy", []) if isinstance(t, dict)]
     total = len(themes) + len(community)
-    label = manifest["name"] if isinstance(manifest.get("name"), str) and manifest["name"].strip() else "Custom themes"
+    label = omarchy.clean_name(manifest.get("name")) or "Custom themes"
     owned_themes, owned_walls = set(old["themes"]), old["wallpapers"]
     record = {"url": url, "name": label, "synced": int(time.time()), "themes": [], "wallpapers": {}}
     imported, failed, listed = [], [], set()
@@ -278,8 +288,8 @@ def install(url, root, manifest, old):
         news = [t for t in themes if not t.get("extends")]
         extends = [t for t in themes if t.get("extends")]
         for i, item in enumerate(news + extends):
-            m = THEME_PATH.match(item.get("path", "") if isinstance(item.get("path"), str) else "")
-            name = item.get("name") if isinstance(item.get("name"), str) and item["name"].strip() else None
+            m = THEME_PATH.fullmatch(item.get("path", "") if isinstance(item.get("path"), str) else "")
+            name = omarchy.clean_name(item.get("name")) or None
             if not m:
                 fail(str(item.get("path")), "path must be themes/<slug>")
                 continue
@@ -287,7 +297,7 @@ def install(url, root, manifest, old):
             if item.get("extends"):
                 target = item["extends"]
                 omarchy.progress(i, total, str(target), "Adding wallpapers…")
-                if not isinstance(target, str) or not SLUG.match(target) or target not in known_themes():
+                if not isinstance(target, str) or not SLUG.fullmatch(target) or target not in known_themes():
                     fail(item["path"], f"extends {target!r}, which isn't an Ondara theme")
                     continue
                 listed.add(target)

@@ -73,6 +73,33 @@ export function renamedWallpaper(file: string, from: string, to: string): string
     return file;
 }
 
+// ---------------------------------------------------------------- names
+
+const NAME_LENGTH = 80;
+
+/**
+ * A name from a theme file, a repository or a web page, made safe to show and
+ * to write into CSS and app config files: letters, digits, spaces and plain
+ * punctuation only, on one line. `fallback` when nothing is left.
+ */
+export function cleanName(name: unknown, fallback = ''): string {
+    if (typeof name !== 'string')
+        return fallback;
+    const clean = name.slice(0, NAME_LENGTH * 4)
+        .replace(/[^\p{L}\p{N} ._()+&',!:#-]/gu, ' ')
+        .replace(/ +/g, ' ')
+        .trim();
+    return [...clean].slice(0, NAME_LENGTH).join('').trim() || fallback;
+}
+
+/** A message from a helper or a file, to show as plain text: one line, no control characters. */
+export function plainText(text: unknown, fallback = '', length = 200): string {
+    if (typeof text !== 'string')
+        return fallback;
+    const clean = text.slice(0, length * 4).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ').replace(/ +/g, ' ').trim();
+    return [...clean].slice(0, length).join('') || fallback;
+}
+
 // ---------------------------------------------------------------- color math
 
 interface RGB {r: number; g: number; b: number}
@@ -94,6 +121,28 @@ export function parseHex(value: string): RGB | null {
 function toHex({r, g, b}: RGB): string {
     const c = (v: number) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0');
     return `#${c(r)}${c(g)}${c(b)}`;
+}
+
+/** Any form parseHex() takes, as "#rrggbb". Null when it isn't a color. */
+export function hexColor(value: unknown): string | null {
+    const c = typeof value === 'string' ? parseHex(value) : null;
+    return c ? toHex(c) : null;
+}
+
+/**
+ * A color from a setting, as it may go into a style: "#rgb", "#rrggbb",
+ * "#rrggbbaa", or the rgb()/rgba() the color picker writes. Null for anything else.
+ */
+export function cssColor(value: unknown): string | null {
+    if (typeof value !== 'string')
+        return null;
+    const s = value.trim().toLowerCase();
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(s))
+        return s;
+    const m = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(\d(?:\.\d{1,6})?|\.\d{1,6})\s*)?\)$/.exec(s);
+    if (!m || [m[1], m[2], m[3]].some(n => Number(n) > 255) || (m[4] !== undefined && Number(m[4]) > 1))
+        return null;
+    return m[4] === undefined ? `rgb(${m[1]}, ${m[2]}, ${m[3]})` : `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${m[4]})`;
 }
 
 /** `a` moved `t` of the way toward `b` (palette.awk's mix). */
@@ -161,8 +210,9 @@ export function fillPalette(raw: RawTheme): Palette {
             P[key] = value;
     };
 
-    let bg = v.background ?? v.bg ?? '';
-    let fg = v.foreground ?? v.fg ?? '';
+    // Colors reach CSS and the app templates: only "#rrggbb" gets through.
+    let bg = hexColor(v.background) ?? hexColor(v.bg) ?? '';
+    let fg = hexColor(v.foreground) ?? hexColor(v.fg) ?? '';
     let mode = v.mode as Mode | undefined;
     if (mode !== 'dark' && mode !== 'light')
         mode = bg && luminance(bg) > 0.5 ? 'light' : 'dark';
@@ -175,8 +225,9 @@ export function fillPalette(raw: RawTheme): Palette {
     P.background = bg;
     P.foreground = fg;
     for (const [k, value] of Object.entries(v)) {
-        if (k !== 'mode' && k !== 'hyprland_active_border' && k !== 'hyprland_inactive_border' && parseHex(value))
-            P[k] = value.toLowerCase().slice(0, 7);
+        const color = hexColor(value);
+        if (k !== 'mode' && k !== 'hyprland_active_border' && k !== 'hyprland_inactive_border' && color)
+            P[k] = color;
     }
 
     fill('dark_background', mix(bg, '#000000', 0.2));
@@ -218,7 +269,7 @@ export function fillPalette(raw: RawTheme): Palette {
     const border = parseGradient(v.hyprland_active_border);
     return {
         id: raw.id,
-        name: raw.name,
+        name: cleanName(raw.name, raw.id),
         mode,
         colors: P,
         border: border.length > 0 ? border.slice(0, 2) : [P.accent],

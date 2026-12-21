@@ -7,6 +7,7 @@ import St from 'gi://St';
 
 import type {Config} from '../adapters/settings.js';
 import {windowActor} from '../adapters/compat.js';
+import {cssColor} from '../core/menu/palette.js';
 
 const FALLBACK_ACCENT = '#3584e4';
 
@@ -55,17 +56,17 @@ export class FocusBorder {
 
     private _applyStyle(): void {
         const c = this._config;
-        let color = c.borderColor.trim();
-        if (!color || color === 'theme')
-            color = this._themeAccent() ?? 'accent';
+        // 'theme', 'accent', or a color; anything else in the setting counts as 'theme'.
+        const setting = c.borderColor.trim();
+        let color = setting === 'accent' ? setting : cssColor(setting) ?? cssColor(this._themeAccent()) ?? 'accent';
         if (color === 'accent')
             color = accentSupported() ? '-st-accent-color' : FALLBACK_ACCENT;
         // Toggle a no-op property so St re-resolves -st-accent-color after the
         // accent changes.
         this._widget.set_style(null);
         this._widget.set_style(
-            `border: ${c.borderWidth}px solid ${color};` +
-            `border-radius: ${c.borderRadius > 0 ? c.borderRadius + c.borderWidth : 0}px;` +
+            `border: ${Math.round(c.borderWidth) || 0}px solid ${color};` +
+            `border-radius: ${c.borderRadius > 0 ? Math.round(c.borderRadius + c.borderWidth) || 0 : 0}px;` +
             'background-color: transparent; box-shadow: none;');
     }
 

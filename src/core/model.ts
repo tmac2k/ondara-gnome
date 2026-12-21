@@ -114,27 +114,35 @@ export function serializeStrip(strip: Strip): SerializedStrip {
     };
 }
 
+const positive = (v: unknown, fallback: number): number =>
+    (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : fallback);
+
 /**
  * Rebuild a strip from serialized data, keeping only windows for which
- * `exists(id)` is true.
+ * `exists(id)` is true. The data comes back from a setting, so any part of it
+ * that has the wrong shape is left out.
  */
 export function deserializeStrip(data: SerializedStrip, exists: (id: WinId) => boolean): Strip {
     const strip = createStrip();
-    const focusedId = data.columns[data.focusedCol]?.tiles[data.columns[data.focusedCol]?.focusedRow ?? 0]?.id;
-    for (const c of data.columns ?? []) {
-        const tiles = (c.tiles ?? [])
-            .filter(t => typeof t.id === 'number' && exists(t.id))
-            .map(t => ({id: t.id, weight: t.weight > 0 ? t.weight : 1}));
+    const d = (data && typeof data === 'object' ? data : {}) as Partial<SerializedStrip>;
+    const columns = (Array.isArray(d.columns) ? d.columns : []).filter(c => c && typeof c === 'object');
+    let focusedId: WinId | undefined;
+    for (const [i, c] of columns.entries()) {
+        const all = (Array.isArray(c.tiles) ? c.tiles : []).filter(t => t && typeof t === 'object' && Number.isInteger(t.id));
+        const row = Number.isInteger(c.focusedRow) ? c.focusedRow : 0;
+        if (i === d.focusedCol)
+            focusedId = all[row]?.id;
+        const tiles = all.filter(t => exists(t.id)).map(t => ({id: t.id, weight: positive(t.weight, 1)}));
         if (tiles.length === 0)
             continue;
         strip.columns.push({
             tiles,
-            width: c.width > 0 ? c.width : 0.5,
-            focusedRow: c.focusedRow ?? 0,
-            maximized: !!c.maximized,
+            width: Math.min(1, positive(c.width, 0.5)),
+            focusedRow: row,
+            maximized: c.maximized === true,
         });
     }
-    strip.scroll = Number.isFinite(data.scroll) ? data.scroll : 0;
+    strip.scroll = typeof d.scroll === 'number' && Number.isFinite(d.scroll) ? d.scroll : 0;
     strip.focusedCol = 0;
     normalize(strip);
     if (focusedId !== undefined) {

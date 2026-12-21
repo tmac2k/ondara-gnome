@@ -38,12 +38,17 @@ export class ProgressPopup {
     private _track: St.Widget | null = null;
     private _fill: St.Widget | null = null;
     private _hideId = 0;
+    private _sessionId = 0;
 
     constructor(palette: () => Palette) {
         this._palette = palette;
     }
 
     show(state: ProgressState): void {
+        if (Main.sessionMode.isLocked) {
+            this.destroy();
+            return;
+        }
         this._clearTimer();
         this._ensure();
         const c = menuColors(this._palette());
@@ -110,6 +115,10 @@ export class ProgressPopup {
 
     destroy(): void {
         this._clearTimer();
+        if (this._sessionId) {
+            Main.sessionMode.disconnect(this._sessionId);
+            this._sessionId = 0;
+        }
         this._frame?.destroy();
         this._frame = this._inner = null;
         this._spinner = null;
@@ -158,6 +167,11 @@ export class ProgressPopup {
         this._inner.add_child(this._track);
 
         Main.layoutManager.addTopChrome(this._frame);
+        // It sits above the lock screen, so it goes when the session locks.
+        this._sessionId = Main.sessionMode.connect('updated', () => {
+            if (Main.sessionMode.isLocked)
+                this.destroy();
+        });
     }
 
     /** Top right of the primary monitor, under the top bar. */

@@ -218,8 +218,16 @@ def htop(theme):
 
 
 def ptyxis(theme):
-    name = (theme / "label").read_text()
-    write(DATA / "org.gnome.Ptyxis/palettes" / (name + ".palette"), (theme / "ptyxis.palette").read_text())
+    # Ptyxis knows a palette by its file's name: the theme's id, never its label.
+    name = "ondara-" + theme.name
+    if not re.fullmatch(r"[a-z0-9-]+", name):
+        raise ValueError("Unknown Ondara theme")
+    palettes = DATA / "org.gnome.Ptyxis/palettes"
+    write(palettes / (name + ".palette"), (theme / "ptyxis.palette").read_text())
+    # The file older versions wrote, named for the label.
+    old = (theme / "label").read_text()
+    if old and "/" not in old and "\\" not in old and not old.startswith("."):
+        (palettes / (old + ".palette")).unlink(missing_ok=True)
     uuid = ast.literal_eval(output(["gsettings", "get", "org.gnome.Ptyxis", "default-profile-uuid"]))
     if uuid:
         path = f"/org/gnome/Ptyxis/Profiles/{uuid}/"
@@ -565,12 +573,31 @@ def vscode(theme):
     write(settings, new)
 
 
+def checked_palette(palette, one_line):
+    """The palette the extension sent, or an exit: the last check before its name and
+    colors are written into the apps' config files. Colors come back as #rrggbb."""
+    if not isinstance(palette, dict) or not isinstance(palette.get("id"), str) or not re.fullmatch(
+            r"(?:omarchy|custom)-[a-z0-9][a-z0-9-]{0,80}", palette["id"]):
+        sys.exit("Unknown Ondara theme")
+    name = palette.get("name")
+    name = one_line(name).replace("/", " ").replace("\\", " ").strip()[:80] if isinstance(name, str) else ""
+    colors = palette.get("colors")
+    if not name or palette.get("mode") not in ("dark", "light") or not isinstance(colors, dict):
+        sys.exit("Unknown Ondara theme")
+    checked = {}
+    for key, color in colors.items():
+        if not (isinstance(key, str) and re.fullmatch(r"[a-z0-9_]+", key) and isinstance(color, str)
+                and re.fullmatch(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?", color)):
+            sys.exit(f"Ondara theme {palette['id']}: {key!r} is not a color")
+        checked[key] = color[:7].lower()
+    return {"id": palette["id"], "name": name, "mode": palette["mode"], "colors": checked}
+
+
 def render_imported(palette):
     """An imported (Omarchy or custom) theme's app files, rendered from the palette the extension sends."""
     sys.path.insert(0, str(ROOT))
-    from render import render_theme, write_vsix
-    if not re.match(r"^(?:omarchy|custom)-[a-z0-9][a-z0-9-]{0,80}$", palette.get("id", "")):
-        sys.exit("Unknown Ondara theme")
+    from render import one_line, render_theme, write_vsix
+    palette = checked_palette(palette, one_line)
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "ondara"
     folder = state / "imported-app-theme" / palette["id"]
     shutil.rmtree(folder, ignore_errors=True)

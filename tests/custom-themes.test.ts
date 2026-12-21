@@ -45,7 +45,8 @@ it('takes only URLs git can be given safely, never one with credentials', () => 
     for (const url of ['git@github.com:you/themes.git', 'https://github.com/you/themes.git', 'ssh://git@host:22/x.git', 'file:///srv/themes'])
         expect(check(url)).toBe(0);
     for (const url of ['', '--upload-pack=x', 'ext::sh -c x', 'https://user:token@github.com/a/b', 'https://token@github.com/a/b',
-        'http://github.com/a/b', 'file://host/x', 'git@github.com:a b'])
+        'http://github.com/a/b', 'file://host/x', 'git@github.com:a b', 'ssh://-oProxyCommand=x/y', 'ssh://-x@host/y',
+        'git@-host:a/b', 'https://-host/a/b'])
         expect(check(url)).not.toBe(0);
 });
 
@@ -128,4 +129,14 @@ it('reports a repository it cannot fetch', () => {
     const r = custom('sync', `file://${root}/missing`);
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/Custom themes: .*missing/);
+});
+
+it('keeps a theme name to one line with no slashes, whatever the manifest says', () => {
+    commit({version: 1, name: 'A\ncollection', themes: [{path: 'themes/harbor-night', name: 'Bad\nname/../x "q"\u0007\u2028end'}]});
+    const r = custom('sync', `file://${repo}`);
+    expect(r.status).toBe(0);
+    expect(r.out.name).toBe('A collection');
+    const theme = JSON.parse(readFileSync(join(data, 'themes/custom-harbor-night/theme.json'), 'utf8'));
+    expect(theme.name).toBe('Bad name .. x "q" end');
+    expect(custom('remove').status).toBe(0);
 });

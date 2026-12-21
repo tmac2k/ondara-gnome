@@ -49,6 +49,12 @@ def readable(c, bg, ratio):
     return toward
 
 
+def one_line(text):
+    """Text as one line without control characters: a name can't end the comment it is written in."""
+    text = "".join(" " if c.isspace() else c for c in str(text) if c.isspace() or c.isprintable())
+    return " ".join(text.split())
+
+
 def fill(expression, colors):
     # {{ key }} or {{ readable key background ratio }}
     words = expression.split()
@@ -75,7 +81,8 @@ def fill_all(template, colors):
 def render_theme(palette, folder, label, tpls=None):
     """Write one palette's app files into folder. Returns its VS Code theme (a dict)."""
     tpls = tpls if tpls is not None else templates()
-    colors = dict(palette["colors"], theme_name=palette["name"], theme_type=palette["mode"], mode=palette["mode"],
+    label = one_line(label)
+    colors = dict(palette["colors"], theme_name=one_line(palette["name"]), theme_type=palette["mode"], mode=palette["mode"],
                   btop_main_bg=palette["colors"]["background"], **PLATFORM_VARS)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "label").write_text(label)
@@ -87,7 +94,7 @@ def render_theme(palette, folder, label, tpls=None):
         rendered = fill_all(template, colors)
         if name == "starship-palette.toml":
             # The prompt: GNOME's layout, then the theme's colors as its palette.
-            roles = "".join(line + "\n" for line in rendered.splitlines() if re.match(r'^[a-z_]+ = "#[0-9a-f]{6}"$', line))
+            roles = "".join(line + "\n" for line in rendered.splitlines() if re.fullmatch(r'[a-z_]+ = "#[0-9a-f]{6}"', line))
             layout = fill_all(tpls.get(STARSHIP_LAYOUT, ""), colors)
             (folder / "starship.toml").write_text(layout + "\n# Each color is nudged, if needed, until it reads on the theme's background.\n[palettes.ondara]\n" + roles)
         elif name == "vscode-theme.json":

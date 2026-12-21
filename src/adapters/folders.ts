@@ -57,16 +57,29 @@ function prune(keep: string[]): void {
     const dir = Gio.File.new_for_path(iconsDir());
     let children: Gio.FileEnumerator;
     try {
-        children = dir.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
+        children = dir.enumerate_children('standard::name,standard::type', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
     } catch {
         return;
     }
     for (let info = children.next_file(null); info; info = children.next_file(null)) {
         const name = info.get_name();
-        if (name.startsWith(FOLDER_THEME_PREFIX) && !keep.includes(name))
+        if (!name.startsWith(FOLDER_THEME_PREFIX) || keep.includes(name))
+            continue;
+        // Only a real folder is emptied. A link by that name is removed, not followed.
+        if (info.get_file_type() === Gio.FileType.DIRECTORY)
             removeTree(dir.get_child(name));
+        else
+            removeEntry(dir.get_child(name));
     }
     children.close(null);
+}
+
+function removeEntry(file: Gio.File): void {
+    try {
+        file.delete(null);
+    } catch (e) {
+        logError(e as Error, '[Ondara] removing an old folder icon theme');
+    }
 }
 
 function removeTree(file: Gio.File): void {

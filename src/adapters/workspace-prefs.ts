@@ -44,7 +44,12 @@ export class WorkspacePrefs {
     }
 
     restore(): void {
-        const backup = this._settings.getJson<Backup | null>('workspace-prefs-backup', null);
+        const stored = this._settings.getJson<Partial<Backup> | null>('workspace-prefs-backup', null);
+        // Only a backup of the right shape is put back; the schema allows 1 to 36 workspaces.
+        const backup = stored && typeof stored === 'object' && typeof stored.dynamic === 'boolean' &&
+            Number.isInteger(stored.count) && stored.count! >= 1 && stored.count! <= 36 ? stored as Backup : null;
+        if (stored && !backup)
+            this._settings.setJson('workspace-prefs-backup', null);
         if (backup) {
             this._mutter ??= new Gio.Settings({schema_id: 'org.gnome.mutter'});
             this._wm ??= new Gio.Settings({schema_id: 'org.gnome.desktop.wm.preferences'});

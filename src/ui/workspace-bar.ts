@@ -78,7 +78,7 @@ class WorkspaceBarButton extends PanelMenu.Button {
             if (i === active && overviewVisible)
                 button.add_style_pseudo_class('checked');
             // A theme fills the active number's square with its accent.
-            if (i === active && accent)
+            if (i === active && accent && /^#[0-9a-f]{6}$/i.test(accent))
                 button.set_style(`background-color: ${accent}; color: ${textOn(accent)};`);
             button.connect('clicked', () => {
                 if (ws.index() === wm.get_active_workspace_index()) {

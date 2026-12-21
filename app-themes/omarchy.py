@@ -45,12 +45,16 @@ STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") /
 OFFICIAL_REPO = "basecamp/omarchy"
 OFFICIAL_BACKGROUNDS_REPO = "omacom/omarchy-themes-backgrounds"
 COMMUNITY_PAGE = "https://learn.omacom.io/2/the-omarchy-manual/90/extra-themes"
-GITHUB_REPO = re.compile(r"^https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$")
+# An owner or repository name never starts with a dot or a dash.
+GITHUB_REPO = re.compile(r"https://github\.com/([A-Za-z0-9_][A-Za-z0-9_.-]*)/([A-Za-z0-9_][A-Za-z0-9_.-]*?)(?:\.git)?/?")
 USER_AGENT = "ondara-theme-import"
 
 MAX_DOWNLOAD = 300 * 1024 * 1024
 MAX_IMAGE = 50 * 1024 * 1024
 MAX_TEXT = 256 * 1024
+# One theme's wallpapers: how many, and how much in all.
+MAX_IMAGES = 40
+MAX_IMAGES_TOTAL = 400 * 1024 * 1024
 IMAGE_TYPES = {".jpg", ".jpeg", ".png", ".webp"}
 
 
@@ -99,8 +103,17 @@ def slugify(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:48] or "theme"
 
 
+def clean_name(name):
+    """A theme's name as one line of at most 80 characters, with no control
+    characters and no slashes: it ends up in comments in the apps' config files."""
+    if not isinstance(name, str):
+        return ""
+    name = "".join(" " if c.isspace() or c in "/\\" else c for c in name if c.isspace() or c.isprintable())
+    return " ".join(name.split())[:80].strip()
+
+
 # custom-<slug> themes come from a custom theme collection (custom.py).
-VALID_ID = re.compile(r"^(?:omarchy|custom)-[a-z0-9][a-z0-9-]{0,80}$")
+VALID_ID = re.compile(r"(?:omarchy|custom)-[a-z0-9][a-z0-9-]{0,80}")
 
 
 # ---------------------------------------------------------------- colors
@@ -141,12 +154,12 @@ def parse_alacritty_toml(text):
     return values
 
 
-HEX = re.compile(r"^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$")
+HEX = re.compile(r"#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")
 
 
 def clean_values(values, light):
     """Keep colors (and mode) only; refuse a theme without a background and foreground."""
-    out = {k: v for k, v in values.items() if HEX.match(v) or (k == "mode" and v in ("dark", "light"))}
+    out = {k: v for k, v in values.items() if HEX.fullmatch(v) or (k == "mode" and v in ("dark", "light"))}
     if light and "mode" not in out:
         out["mode"] = "light"
     if not (out.get("background") and out.get("foreground")) and not out.get("color0"):
@@ -167,15 +180,25 @@ def image_ok(name, data):
 
 def safe_file_name(name):
     base = os.path.basename(name)
-    return bool(base) and not base.startswith(".") and "\n" not in base and len(base) <= 200
+    return bool(base) and not base.startswith(".") and base.isprintable() and len(base) <= 200
+
+
+class Images(list):
+    """A theme's wallpapers as (name, bytes), which stops taking them at MAX_IMAGES or MAX_IMAGES_TOTAL."""
+
+    def full(self, size=0):
+        return len(self) >= MAX_IMAGES or sum(len(data) for _, data in self) + size > MAX_IMAGES_TOTAL
 
 
 # ---------------------------------------------------------------- storing
 
 def store_theme(theme_id, name, source, values, images):
     """Write theme.json atomically, and add wallpapers that aren't there yet."""
-    if not VALID_ID.match(theme_id):
+    if not isinstance(theme_id, str) or not VALID_ID.fullmatch(theme_id):
         raise ValueError(f"bad theme id {theme_id!r}")
+    name = clean_name(name)
+    if not name:
+        raise ValueError("the theme has no name")
     THEMES.mkdir(parents=True, exist_ok=True)
     stage = THEMES / f".{theme_id}.new.{os.getpid()}"
     shutil.rmtree(stage, ignore_errors=True)
@@ -210,7 +233,7 @@ def installed():
 
 def official_list():
     entries = fetch_json(f"https://api.github.com/repos/{OFFICIAL_REPO}/contents/themes")
-    slugs = sorted(e["name"] for e in entries if e.get("type") == "dir" and re.match(r"^[a-z0-9][a-z0-9._-]*$", e["name"]))
+    slugs = sorted(e["name"] for e in entries if e.get("type") == "dir" and re.fullmatch(r"[a-z0-9][a-z0-9._-]*", e["name"]))
     return [{"slug": s, "id": f"omarchy-{slugify(s)}", "name": "Omarchy " + display_name(s)} for s in slugs]
 
 
@@ -222,10 +245,10 @@ def community_list(official_names):
     themes, seen = [], set()
     for url, label in LINK.findall(page):
         url = url.rstrip("/")
-        if not GITHUB_REPO.match(url) or url.lower() in seen:
+        label = clean_name(html.unescape(label))
+        if not GITHUB_REPO.fullmatch(url) or url.lower() in seen or not label:
             continue
         seen.add(url.lower())
-        label = html.unescape(label).strip()
         name = "Omarchy " + label
         if name.lower() in official_names:
             name += " (Community)"
@@ -283,9 +306,11 @@ def official_backgrounds(slug):
     if _background_tree is None:
         tree = fetch_json(f"https://api.github.com/repos/{OFFICIAL_BACKGROUNDS_REPO}/git/trees/HEAD?recursive=1")
         _background_tree = [e["path"] for e in tree.get("tree", []) if e.get("type") == "blob"]
-    images = []
+    images = Images()
     for path in _background_tree:
         folder, _, name = path.rpartition("/")
+        if images.full():
+            break
         if folder == slug and safe_file_name(name) and Path(name).suffix.lower() in IMAGE_TYPES:
             data = fetch(raw_url(OFFICIAL_BACKGROUNDS_REPO, path), MAX_IMAGE)
             if image_ok(name, data):
@@ -315,7 +340,7 @@ def import_official(entry, step=lambda _: None):
     store_theme(entry["id"], entry["name"], f"https://github.com/{OFFICIAL_REPO}/tree/master/{base}", values, images)
 
 
-GIT_REF = re.compile(r"^[A-Za-z0-9._/-]{1,200}$")
+GIT_REF = re.compile(r"[A-Za-z0-9._/-]{1,200}")
 
 
 def repo_subpath(path):
@@ -330,12 +355,12 @@ def import_community(entry, step=lambda _: None):
     """A community theme from GitHub. `entry` may name a branch, tag or commit in
     "ref" (default: the default branch) and the theme's folder in "path" (default:
     the shallowest folder with colors.toml or alacritty.toml)."""
-    m = GITHUB_REPO.match(entry["url"])
+    m = GITHUB_REPO.fullmatch(entry["url"])
     if not m:
         raise ValueError("not a GitHub repository URL")
     owner, repo = m[1], m[2]
     ref = entry.get("ref") or "HEAD"
-    if not GIT_REF.match(ref) or ".." in ref:
+    if not isinstance(ref, str) or not GIT_REF.fullmatch(ref) or ".." in ref or ref.startswith("-"):
         raise ValueError(f"bad ref {ref!r}")
     if entry.get("path"):
         root = repo_subpath(entry["path"])
@@ -381,11 +406,11 @@ def community_archive(owner, repo, ref, step):
             values = parse_alacritty_toml((read("alacritty.toml") or b"").decode("utf-8", "replace"))
         values = clean_values(values, (prefix + "light.mode") in files)
         step("Saving wallpapers…")
-        images = []
+        images = Images()
         for rel in sorted(files):
             if rel.startswith(prefix + "backgrounds/") and rel.count("/") == prefix.count("/") + 1:
                 name = rel.rpartition("/")[2]
-                if safe_file_name(name):
+                if safe_file_name(name) and not images.full(files[rel].size):
                     blob = read(rel[len(prefix):], MAX_IMAGE)
                     if blob and image_ok(name, blob):
                         images.append((name, blob))
@@ -416,11 +441,11 @@ def community_folder(owner, repo, ref, root, step):
         raise ValueError(f"no colors.toml or alacritty.toml in {root}")
     values = clean_values(values, is_file("light.mode"))
     step("Saving wallpapers…")
-    images = []
+    images = Images()
     if files.get("backgrounds", {}).get("type") == "dir":
         for name, e in sorted(listing(f"{root}/backgrounds").items()):
             if (e.get("type") == "file" and safe_file_name(name) and Path(name).suffix.lower() in IMAGE_TYPES
-                    and isinstance(e.get("size"), int) and e["size"] <= MAX_IMAGE):
+                    and isinstance(e.get("size"), int) and e["size"] <= MAX_IMAGE and not images.full(e["size"])):
                 blob = raw(f"backgrounds/{name}", MAX_IMAGE)
                 if image_ok(name, blob):
                     images.append((name, blob))
@@ -436,9 +461,9 @@ def run_imports(kind, wanted):
         for value in wanted:
             value = value.rstrip("/")
             match = next((e for e in entries if e[key].rstrip("/").lower() == value.lower()), None)
-            if match is None and kind == "community" and GITHUB_REPO.match(value):
+            if match is None and kind == "community" and GITHUB_REPO.fullmatch(value):
                 # A repository that isn't in the manual's list.
-                owner, repo = GITHUB_REPO.match(value).groups()
+                owner, repo = GITHUB_REPO.fullmatch(value).groups()
                 label = display_name(slugify(re.sub(r"(?i)^omarchy-|-theme$|-omarchy$", "", repo)))
                 theme_id = f"omarchy-community-{slugify(label)}"
                 if any(e["id"] == theme_id for e in entries):
@@ -469,7 +494,7 @@ def uninstall(wanted):
     ids = [t["id"] for t in installed()] if wanted == ["--all"] else wanted
     removed = []
     for theme_id in ids:
-        if not VALID_ID.match(theme_id) or not (THEMES / theme_id).is_dir():
+        if not VALID_ID.fullmatch(theme_id) or not (THEMES / theme_id).is_dir():
             continue
         shutil.rmtree(THEMES / theme_id, ignore_errors=True)
         shutil.rmtree(BACKGROUNDS / theme_id, ignore_errors=True)

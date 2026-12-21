@@ -38,11 +38,28 @@ const WATCHED_KEYS = ['transparency-mode', 'background-opacity', ICON_SIZE_KEY];
 /** Every choice, in menu order. */
 export const DOCK_CHOICES: DockTransparency[] = ['default', 'dynamic', ...DOCK_OPACITIES];
 
+/** The keys this reads and writes, with their types. */
+const USED_KEYS: Record<string, string> = {'transparency-mode': 's', 'background-opacity': 'd', [ICON_SIZE_KEY]: 'i'};
+
+/**
+ * Settings for a dock schema that has every key used here. GSettings aborts
+ * the whole Shell on a key the schema lacks, and other versions of the dock
+ * may not have them all.
+ */
+function settingsFor(schema: Gio.SettingsSchema): Gio.Settings | null {
+    for (const [key, type] of Object.entries(USED_KEYS)) {
+        if (!schema.has_key(key) || schema.get_key(key).get_value_type().dup_string() !== type)
+            return null;
+    }
+    return new Gio.Settings({settings_schema: schema});
+}
+
 /** The schema from the system, or from a user-installed Dash to Dock. */
 function lookupSchema(): Gio.Settings | null {
     const found = Gio.SettingsSchemaSource.get_default()?.lookup(SCHEMA, true);
-    if (found)
-        return new Gio.Settings({settings_schema: found});
+    const system = found ? settingsFor(found) : null;
+    if (system)
+        return system;
     const roots = [
         GLib.build_filenamev([GLib.get_user_data_dir(), 'gnome-shell', 'extensions']),
         ...GLib.get_system_data_dirs().map(d => GLib.build_filenamev([d, 'gnome-shell', 'extensions'])),
@@ -55,8 +72,9 @@ function lookupSchema(): Gio.Settings | null {
             try {
                 const source = Gio.SettingsSchemaSource.new_from_directory(dir, Gio.SettingsSchemaSource.get_default(), false);
                 const s = source.lookup(SCHEMA, false);
-                if (s)
-                    return new Gio.Settings({settings_schema: s});
+                const settings = s ? settingsFor(s) : null;
+                if (settings)
+                    return settings;
             } catch (e) {
                 logError(e as Error, '[Ondara] dock schema');
             }
