@@ -630,6 +630,19 @@ def ghostty_defaults():
     ghostty_opacity()
 
 
+def ghostty_title_bar(mode):
+    # Floating windows get Ghostty's title bar to drag, resize and close them by; tiled ones go
+    # without. A decoration the user chose themselves (client, server) stays as it is.
+    config = ghostty_config()
+    values = re.findall(r'^[ \t]*window-decoration[ \t]*=[ \t]*"?([^"\s]*)', read(config), re.M)
+    bare = bool(values) and values[-1] in ("none", "false")
+    if values and not bare and values[-1] not in ("", "auto", "true"):
+        return
+    if bare != (mode == "scrolling"):
+        set_line(config, "window-decoration", "none" if mode == "scrolling" else "auto")
+        reload_signal("ghostty", (1, 2))
+
+
 def main():
     # The installer runs `apply.py --defaults [PART...]` to set up app defaults before any
     # theme is picked. Parts: ghostty (its config, the default terminal), browser (Chromium
@@ -667,8 +680,12 @@ def main():
         if after is not None:
             remember("dconf", sys.argv[2], sys.argv[3] or None, after)
         return
+    # The extension runs `apply.py --window-mode scrolling|floating` when the mode changes.
+    window_mode = sys.argv[2] if sys.argv[1:2] == ["--window-mode"] and len(sys.argv) == 3 else None
+    if window_mode not in (None, "scrolling", "floating"):
+        sys.exit("Unknown window mode")
     palette = json.load(sys.stdin) if sys.argv[1:] == ["--palette"] else None
-    if palette is None:
+    if palette is None and window_mode is None:
         theme = ROOT / sys.argv[1]
         if theme.parent != ROOT or not (theme / "label").is_file():
             sys.exit("Unknown Ondara theme")
@@ -679,6 +696,10 @@ def main():
     state.mkdir(parents=True, exist_ok=True)
     with (state / "app-theme.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        if window_mode is not None:
+            if shutil.which("ghostty"):
+                ghostty_title_bar(window_mode)
+            return
         if palette is not None:
             theme = render_imported(palette)
         apply_installed(apps, theme)

@@ -12,7 +12,7 @@ import {chosenBackground, listBackgrounds, openBackgroundsFolder, setChosenBackg
 import {loadImportedThemes, readCatalog, readCollection} from './imported-themes.js';
 import {applyFolderColors} from './folders.js';
 import {changeRemembered} from './originals.js';
-import type {SettingsAdapter} from './settings.js';
+import type {SettingsAdapter, WindowMode} from './settings.js';
 import {ProgressPopup, type ProgressState} from '../ui/progress-popup.js';
 
 export type OmarchyKind = 'official' | 'community';
@@ -190,6 +190,8 @@ export class ThemeService {
     private _background: Gio.Settings | null = null;
     private _applyingApps = false;
     private _pendingApps: Palette | null = null;
+    /** Title bar changes run in the order the window mode changed. */
+    private _titleBars: Promise<void> = Promise.resolve();
     private _destroyed = false;
     private _appliedBackground = '';
     /** Import, uninstall and catalog work runs one job at a time. */
@@ -274,6 +276,19 @@ export class ThemeService {
         } finally {
             this._applyingApps = false;
         }
+    }
+
+    /** Ghostty has a title bar in Floating mode and none in Scrolling mode. */
+    windowModeChanged(mode: WindowMode): void {
+        if (GLib.getenv('ONDARA_DISABLE_APP_THEMES') === '1')
+            return;
+        this._titleBars = this._titleBars.then(async () => {
+            try {
+                await runHelper(['python3', helperPath('apply.py'), '--window-mode', mode]);
+            } catch (e) {
+                logError(e as Error, '[Ondara] switching Ghostty\'s title bar');
+            }
+        });
     }
 
     // ------------------------------------------------------------ Omarchy themes

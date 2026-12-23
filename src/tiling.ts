@@ -950,6 +950,7 @@ export class TilingManager {
         switch (key) {
         case 'window-mode':
             this._setWindowMode(cfg.windowMode === 'scrolling');
+            this._theme.windowModeChanged(cfg.windowMode);
             return;
         case 'manage-workspace-keys':
         case 'numbered-workspace-keys':

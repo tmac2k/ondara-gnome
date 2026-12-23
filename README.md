@@ -153,6 +153,10 @@ Open the Super menu with **Super+Space** and choose **Windows**:
   Super+Space, Super+Enter, Super+Shift+Enter, Super+E and Super+W stay bound. GNOME's own
   Super+arrow keys and edge tiling come back.
 
+Ghostty windows get their title bar back in Floating and lose it in Scrolling,
+open ones included. Ondara switches `window-decoration` in your Ghostty config
+between `auto` and `none`; if you set it to `client` or `server`, it stays.
+
 The switch happens right away, with no need to log out. When you switch back
 to Scrolling, your previous column layout comes back.
 
@@ -397,7 +401,8 @@ What each part does:
   [scottames/ghostty](https://copr.fedorainfracloud.org/coprs/scottames/ghostty/)
   COPR (which uninstall.sh removes with Ghostty), or else its snap. It gets the
   Nerd Font at 12pt, a 20px background blur, 75% opacity, and no title bar
-  (`window-decoration = none`; move a window with Super+drag) with 12px of
+  (`window-decoration = none`; move a window with Super+drag; Floating mode
+  brings the title bar back) with 12px of
   balanced padding inside, each only when your Ghostty config doesn't set it
   already. It becomes the
   default terminal (`~/.config/xdg-terminals.list`, GNOME's default-terminal

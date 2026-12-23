@@ -101,6 +101,26 @@ it('gives Ghostty the Nerd Font at 12pt with blur and padding but no title bar, 
         'window-decoration = none\nwindow-padding-y = 12\nwindow-padding-balance = true\nbackground-opacity = 0.75\n');
 });
 
+it('puts Ghostty\'s title bar back in Floating mode and removes it in Scrolling mode, keeping a decoration the user chose', () => {
+    const home = mkdtempSync(join(root, 'title-bar-'));
+    const ghostty = join(home, 'config/ghostty/config');
+    mkdirSync(join(home, 'config/ghostty'), {recursive: true});
+    const after = (text: string, mode: string) => {
+        writeFileSync(ghostty, text);
+        execFileSync(python, [join(bundle, 'apply.py'), '--window-mode', mode], {
+            stdio: 'inherit',
+            env: {HOME: home, PATH: bin, XDG_CONFIG_HOME: join(home, 'config')},
+        });
+        return readFileSync(ghostty, 'utf8');
+    };
+    expect(after('window-decoration = none\nfont-size = 14\n', 'floating')).toBe('window-decoration = auto\nfont-size = 14\n');
+    expect(after('window-decoration = auto\nfont-size = 14\n', 'scrolling')).toBe('window-decoration = none\nfont-size = 14\n');
+    expect(after('font-size = 14\n', 'floating')).toBe('font-size = 14\n');
+    expect(after('font-size = 14\n', 'scrolling')).toBe('font-size = 14\nwindow-decoration = none\n');
+    for (const mode of ['floating', 'scrolling'])
+        expect(after('window-decoration = server\n', mode)).toBe('window-decoration = server\n');
+});
+
 it('gives GNOME its own fonts back, keeping a font the user chose', () => {
     const home = mkdtempSync(join(root, 'system-font-'));
     const tools = join(home, 'bin');
